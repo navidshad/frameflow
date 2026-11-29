@@ -1,4 +1,4 @@
-# The Mac App Store build. Everything not set here comes from electron-builder.yml.
+# The Mac App Store build. Self-contained: nothing is inherited from electron-builder.yml.
 #
 #   npm run build:mas      → dist/mas-arm64/FrameFlow.app and the .pkg to upload
 #
@@ -12,9 +12,21 @@
 #   (FRAMEFLOW_FFMPEG_VARIANT=lgpl node scripts/fetch-ffmpeg.mjs).
 # - No yt-dlp. URL import is off in this edition (src/shared/edition.ts), and the
 #   binary would otherwise sit in the bundle unused.
-extends: ./electron-builder.yml
-
+#
+# Standalone on purpose: no `extends: ./electron-builder.yml`. electron-builder
+# CONCATENATES list settings across `extends` instead of replacing them, so the base
+# file's `extraResources` (vendor/ffmpeg, the GPL build) was copied too, onto the same
+# Resources/ffmpeg path. The result was the LGPL binary's bytes followed by the tail of
+# the GPL one: codesign rejects it ("main executable failed strict validation") and it
+# would have shipped GPL bytes. Keep shared settings in sync with electron-builder.yml
+# by hand; scripts/check-mas-bundle.cjs (afterPack) fails the build if the bundled ffmpeg is not
+# byte-for-byte vendor/ffmpeg-lgpl.
 appId: com.codebridger.frameflow
+productName: FrameFlow
+
+directories:
+  output: dist
+  buildResources: build
 
 asarUnpack:
   - '**/node_modules/onnxruntime-node/bin/**'
@@ -56,6 +68,10 @@ mas:
     ElectronTeamID: LT2PL7NDY6
     # FrameFlow only uses HTTPS and the OS's own crypto: exempt from export filings.
     ITSAppUsesNonExemptEncryption: false
+
+# Runs after the app is assembled and before it is signed, so a wrong FFmpeg stops the
+# build before twenty minutes of codesigning.
+afterPack: scripts/check-mas-bundle.cjs
 
 # Nothing is published from a store build; uploads go through App Store Connect.
 publish: null
