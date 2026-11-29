@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameFlow: the AI video editor you talk to, for Mac, Windows and Linux</title>
+<meta name="description" content="FrameFlow is a desktop AI video editor. Say what you want and it cuts filler, syncs multicam, adds motion graphics, captions and thumbnails on a real timeline.">
+<link rel="canonical" href="https://frameflow-prod.web.app/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#09090b">
+<meta name="color-scheme" content="dark">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FrameFlow">
+<meta property="og:title" content="FrameFlow: talk to your video editor">
+<meta property="og:description" content="A desktop AI video editor. Drop in your footage and say what you want. It builds the cut on a real timeline, so you can still change anything by hand.">
+<meta property="og:url" content="https://frameflow-prod.web.app/">
+<meta property="og:image" content="https://frameflow-prod.web.app/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="FrameFlow, the AI video editor you talk to.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FrameFlow: talk to your video editor">
+<meta name="twitter:description" content="A desktop AI video editor. Say what you want; it builds the cut on a real timeline.">
+<meta name="twitter:image" content="https://frameflow-prod.web.app/img/social.png">
+
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:ital,wght@0,400..800;1,400..600&family=Outfit:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "SoftwareApplication",
+			"@id": "https://frameflow-prod.web.app/#app",
+			"name": "FrameFlow",
+			"description": "FrameFlow is a desktop AI video editor. You describe an edit in plain words and the assistant makes it on a real timeline: it cuts filler words and pauses, syncs multicam recordings by sound, adds motion graphics and captions, and makes thumbnails. Every AI change is saved as a version you can undo.",
+			"url": "https://frameflow-prod.web.app/",
+			"image": "https://frameflow-prod.web.app/img/social.png",
+			"applicationCategory": "MultimediaApplication",
+			"applicationSubCategory": "Video editor",
+			"operatingSystem": "macOS, Windows, Linux",
+			"downloadUrl": "https://github.com/navidshad/frameflow/releases/latest",
+			"license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+			"isAccessibleForFree": true,
+			"offers": {
+				"@type": "Offer",
+				"price": "0",
+				"priceCurrency": "USD",
+				"description": "Every current feature is free for personal and other noncommercial use. Commercial use needs a separate license."
+			},
+			"featureList": [
+				"Edit video by chat on a real timeline",
+				"Cut filler words, false starts and long pauses",
+				"Text-based editing from the transcript",
+				"Multicam sync by sound and camera switching",
+				"Motion graphics from templates or custom HTML scenes",
+				"Captions made from the transcript",
+				"Thumbnail generation from the video's own frames",
+				"Version history with branches for every AI edit",
+				"Agent access for Claude Code and Codex over a local MCP server",
+				"Export to MP4 (H.264, H.265) and ProRes 422 HQ"
+			],
+			"author": { "@type": "Person", "name": "Navid Shad", "url": "https://github.com/navidshad" },
+			"codeRepository": "https://github.com/navidshad/frameflow"
+		},
+		{
+			"@type": "WebSite",
+			"@id": "https://frameflow-prod.web.app/#site",
+			"name": "FrameFlow",
+			"url": "https://frameflow-prod.web.app/"
+		},
+		{
+			"@type": "FAQPage",
+			"@id": "https://frameflow-prod.web.app/#faq",
+			"mainEntity": [
+				{ "@type": "Question", "name": "What is FrameFlow?", "acceptedAnswer": { "@type": "Answer", "text": "FrameFlow is a desktop AI video editor for macOS, Windows and Linux. You describe an edit in plain words and the assistant makes it on a real timeline, as ordinary clips, cuts and tracks. You can change anything by hand afterwards, and every AI change is saved as a version you can undo." } },
+				{ "@type": "Question", "name": "Is FrameFlow free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, today it is. Every feature FrameFlow has right now is free for personal and other noncommercial use, under the PolyForm Noncommercial License 1.0.0. Commercial use needs a separate license. The AI features run on your own accounts (a Google Gemini API key, and optionally your Claude plan or an ElevenLabs key), so any AI cost is billed by those services, not by FrameFlow." } },
+				{ "@type": "Question", "name": "What is the difference between Light and Pro mode?", "acceptedAnswer": { "@type": "Answer", "text": "They are two views of the same editor, and you can switch between them at any time in the top bar. Light shows the essentials for cutting a video. Pro mode shows the advanced tools as well: motion graphics, transitions, effects and sound design. Both modes are currently free." } },
+				{ "@type": "Question", "name": "Which computers does FrameFlow run on?", "acceptedAnswer": { "@type": "Answer", "text": "FrameFlow runs on macOS (Apple Silicon, a signed and notarised .dmg), Windows (x64, an .exe installer) and Linux (x64, an .AppImage or .deb). There is no prebuilt installer for Intel Macs, but it can be built from source." } },
+				{ "@type": "Question", "name": "What do I need to use the AI features?", "acceptedAnswer": { "@type": "Answer", "text": "You need a Google Gemini API key, which FrameFlow asks for on first launch and uses for transcripts, scene descriptions and images. Optionally, Claude Code can do the editing on your own Claude plan, and an ElevenLabs key adds generated voice, music and sound effects." } },
+				{ "@type": "Question", "name": "Does my footage leave my computer?", "acceptedAnswer": { "@type": "Answer", "text": "Your projects and media stay in a folder on your computer. AI features send only the sound or frames they need to the AI service you chose. The AI never edits your media files: it proposes checked operations on the timeline." } },
+				{ "@type": "Question", "name": "Can I still edit by hand?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The assistant and your mouse work on the same timeline. You can split, trim, ripple delete, move clips, add tracks, markers and chapters, and undo or redo, with or without the assistant." } },
+				{ "@type": "Question", "name": "Can FrameFlow edit a podcast recorded on several cameras?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Add the files from every camera and FrameFlow lines them up by their sound. You then see every angle under the picture and can cut with the number keys while it plays, or ask the assistant to always show whoever is speaking." } },
+				{ "@type": "Question", "name": "Does FrameFlow work with Claude Code or Codex?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Turn on Agent access and an agent in your terminal can read and edit the project you have open, through a local MCP server with the same tools as the built-in assistant. It is off by default, listens on your computer only, and needs a token." } },
+				{ "@type": "Question", "name": "What can FrameFlow export?", "acceptedAnswer": { "@type": "Answer", "text": "FrameFlow exports MP4 (H.264 or H.265) for posting and ProRes 422 HQ for handing to another editor, in landscape, vertical or square frames up to 4K. Captions are burned into the export." } },
+				{ "@type": "Question", "name": "How is FrameFlow different from other AI video tools?", "acceptedAnswer": { "@type": "Answer", "text": "FrameFlow does not return a finished file you cannot change. Each request becomes ordinary edits on a real timeline, marked so you can see what the assistant touched, and saved as a version. You can adjust any cut by hand, go back, or branch from an earlier version." } }
+			]
+		}
+	]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-head">
+	<div class="wrap">
+		<a class="brand" href="#top" aria-label="FrameFlow, back to the top">
+			<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="4" width="12" height="13" rx="3" fill="#4a60e6"/><rect x="9" y="11" width="2" height="11" fill="#4a60e6"/></svg>
+			FrameFlow
+		</a>
+		<nav class="site-nav" aria-label="Site">
+			<a href="#talking-video">Use cases</a>
+			<a href="#features">Features</a>
+			<a href="#questions">Questions</a>
+			<a href="https://github.com/navidshad/frameflow">GitHub</a>
+			<a class="btn small" href="#download">Download</a>
+		</nav>
+	</div>
+</header>
+
+<main id="main">
+
+<section class="hero wrap" id="top" data-clip="Intro">
+	<div class="hero-copy">
+		<h1>Talk to your video editor.<span class="caret" aria-hidden="true"></span></h1>
+		<div>
+			<p class="lede"><strong>FrameFlow is an AI video editor for macOS, Windows and Linux.</strong> Drop in your footage and say what you want. It builds the cut on a real timeline, so you can still change anything by hand.</p>
+			<div class="cta" id="hero-cta">
+				<a class="btn" data-os="mac" href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-apple"/></svg>Download for macOS</a>
+				<a class="link" data-os="win" href="https://github.com/navidshad/frameflow/releases/latest">Windows</a>
+				<a class="link" data-os="linux" href="https://github.com/navidshad/frameflow/releases/latest">Linux</a>
+			</div>
+			<p class="fine">Free for personal and other noncommercial use, with every current feature included.</p>
+		</div>
+	</div>
+	<div class="stage" data-scene="editor" role="img" aria-label="The FrameFlow editor playing a project. On the left, the video's words as a list. In the middle, the picture. On the right, a chat where the user asked to cut the filler words and the assistant answered. Along the bottom, the timeline with a motion track, a cutaway clip, the main video cut into clips, and sound effects."></div>
+</section>
+
+<section class="band what" aria-labelledby="what-h">
+	<div class="wrap">
+		<h2 id="what-h">What is FrameFlow?</h2>
+		<p><strong>FrameFlow is a desktop video editor you direct in plain words.</strong> Each request becomes ordinary clips, cuts and tracks on a real timeline. Nothing is locked: adjust any edit by hand, or go back to the version before.</p>
+	</div>
+</section>
+
+<section class="band film" id="whatever-you-film" aria-labelledby="film-h">
+	<div class="wrap">
+		<div class="band-head">
+			<h2 id="film-h">Whatever you film</h2>
+			<p>One sentence each. Every answer is an ordinary edit on your timeline, so you can still change it by hand.</p>
+		</div>
+		<div class="reels">
+			<figure class="reel" data-reel="vertical">
+				<div class="pic" aria-hidden="true">
+					<video muted loop playsinline preload="none" poster="media/dance.webp" src="media/dance.mp4"></video>
+					<i class="shade l"></i><i class="shade r"></i><i class="window"></i>
+					<span class="chip">9:16</span>
+				</div>
+				<figcaption><span class="ask">Make it vertical for Reels.</span><h3>Dance</h3><p>Landscape, vertical or square frames, up to 4K. Move and scale the picture to fit the new frame.</p></figcaption>
+			</figure>
+			<figure class="reel" data-reel="speed">
+				<div class="pic" aria-hidden="true">
+					<video muted loop playsinline preload="none" poster="media/skate.webp" src="media/skate.mp4"></video>
+					<span class="chip big" data-speed>1×</span>
+				</div>
+				<figcaption><span class="ask">Replay the trick at half speed.</span><h3>Skate</h3><p>Change a clip's speed and keep the pitch of its sound.</p></figcaption>
+			</figure>
+			<figure class="reel" data-reel="title">
+				<div class="pic" aria-hidden="true">
+					<video muted loop playsinline preload="none" poster="media/food.webp" src="media/food.mp4"></video>
+					<div class="card"><b>Torched salmon roll</b><span>Dish 3 of 5</span></div>
+					<span class="chip sfx"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#music"/></svg>whoosh</span>
+				</div>
+				<figcaption><span class="ask">Add a title for each dish, with a sound on each.</span><h3>Food</h3><p>Titles and chapter cards, and one button that adds a built-in sound to every title.</p></figcaption>
+			</figure>
+			<figure class="reel" data-reel="clean">
+				<div class="pic" aria-hidden="true">
+					<video muted loop playsinline preload="none" poster="media/gig.webp" src="media/gig.mp4"></video>
+					<div class="meter"><svg class="noisy" preserveAspectRatio="none"></svg><svg class="clean" preserveAspectRatio="none"></svg></div>
+					<span class="chip" data-clean>Crowd noise</span>
+				</div>
+				<figcaption><span class="ask">Take the crowd noise out of the vocals.</span><h3>Live music</h3><p>Sound repair: remove noise and rumble, even out the level, compress.</p></figcaption>
+			</figure>
+		</div>
+	</div>
+</section>
+
+<section class="chapter" id="talking-video" data-clip="Talking video" style="--tone: var(--ai)">
+	<div class="pin">
+		<div class="tell">
+			<h2>Clean up a talking video</h2>
+			<p class="for">For vloggers, teachers and anyone who records themselves.</p>
+			<ol class="beats">
+				<li data-at="0">
+					<h3>Type one sentence</h3>
+					<p><q>Cut the filler words, the false start and the long pauses. Keep everything else in order.</q></p>
+				</li>
+				<li data-at="0.28">
+					<h3>It finds every slip</h3>
+					<p>FrameFlow listens to the recording, marks the ums, the restart and the dead air, and closes the gaps. Here a 64-second take becomes 35 seconds.</p>
+				</li>
+				<li data-at="0.74">
+					<h3>You stay in charge</h3>
+					<p>It is still an ordinary timeline. Every cut is marked: drag any edge to change it, or go back to the version before with one click.</p>
+				</li>
+			</ol>
+		</div>
+		<div class="show">
+			<div class="stage" data-scene="talk" role="img" aria-label="A request is typed: cut the filler words, the false start and the long pauses. Below it are the words of the recording and its timeline. Nine stretches are marked in both at once, the false start, the ums and the silences, then both close over them. The length counts down from 1 minute 3.9 seconds to 35.3 seconds, each remaining clip is tagged AI, and one clip edge is dragged by hand."></div>
+		</div>
+	</div>
+</section>
+
+<section class="chapter" id="multicam-podcast" data-clip="Multicam" style="--tone: var(--line)">
+	<div class="pin">
+		<div class="tell">
+			<h2>Cut a podcast shot on several cameras</h2>
+			<p class="for">For podcasts, interviews and panels.</p>
+			<ol class="beats">
+				<li data-at="0">
+					<h3>Add every camera's files</h3>
+					<p>FrameFlow notices they are one recording and offers to sync them as multicam.</p>
+				</li>
+				<li data-at="0.2">
+					<h3>It lines them up by their sound</h3>
+					<p>The cameras started at different moments. FrameFlow matches what each one heard and puts them on one clock.</p>
+				</li>
+				<li data-at="0.5">
+					<h3>Ask for the cut, or switch it live</h3>
+					<p><q>Cut between the cameras so we always see whoever is speaking.</q> Or press 1, 2, 3 to change camera yourself while it plays.</p>
+				</li>
+			</ol>
+		</div>
+		<div class="show">
+			<div class="stage" data-scene="multicam" role="img" aria-label="Three cameras of one podcast recording play side by side. Their sound waves slide into line. Then, as the video plays, one camera at a time is highlighted to follow whoever is speaking, and each shot lands as a clip on the timeline above one unbroken sound track."></div>
+		</div>
+	</div>
+</section>
+
+<section class="chapter" id="motion-graphics" data-clip="Motion graphics" style="--tone: var(--motion)">
+	<div class="pin">
+		<div class="tell">
+			<h2>Add motion graphics that are whole scenes</h2>
+			<p class="for">For explainers, tutorials and channel branding.</p>
+			<ol class="beats">
+				<li data-at="0">
+					<h3>More than a name tag</h3>
+					<p>A motion layer is a small page drawn frame by frame, so it can be a board that fills up, a chart that grows, a map, a character. This one is the real layer, drawn live as you scroll.</p>
+				</li>
+				<li data-at="0.42">
+					<h3>Template, your own, or ask</h3>
+					<p>Start from a template (name tags, chapter cards, quotes, counters, callouts), write your own scene, or ask the assistant to make one.</p>
+				</li>
+				<li data-at="0.8">
+					<h3>Change it without code</h3>
+					<p>Every scene shows its own words, colours and timing. Drag a named moment to retime it. The export matches the preview frame for frame.</p>
+				</li>
+			</ol>
+		</div>
+		<div class="show">
+			<div class="stage" data-scene="motion" role="img" aria-label="An animated scene drawn over a video in FrameFlow. Twelve idea labels pop in and connect, three turn amber and fly along curved trails to Monday, Wednesday and Friday on a week rail, where they become video cards, while a ring counts up to sixty minutes. Under the picture is the bar of named moments that times it, and beside it the scene's accent colour, which changes from amber to blue."></div>
+		</div>
+	</div>
+</section>
+
+<section class="chapter" id="thumbnail" data-clip="Thumbnail" style="--tone: var(--amber)">
+	<div class="pin">
+		<div class="tell">
+			<h2>Make the thumbnail from the video</h2>
+			<p class="for">For anyone who posts the video afterwards.</p>
+			<ol class="beats">
+				<li data-at="0">
+					<h3>Press Thumbnail</h3>
+					<p>FrameFlow picks frames from your video and puts them on a board.</p>
+				</li>
+				<li data-at="0.24">
+					<h3>It drafts the request</h3>
+					<p>The first request is written from the video's title and what is said in it. Send it as it is, or change the words.</p>
+				</li>
+				<li data-at="0.56">
+					<h3>Compare versions on the board</h3>
+					<p>Every result stays where you can see it. Branch from the one that worked, ask for several samples at once, and upscale the winner.</p>
+				</li>
+			</ol>
+		</div>
+		<div class="show">
+			<div class="stage" data-scene="thumbnail" role="img" aria-label="The FrameFlow image board. Three frames taken from the video lead to a drafted request, and then to the result: a thumbnail of a man in headphones against an orange wall, with the headline 10 albums you missed set behind his shoulder. Two more samples in other styles sit under it, and any one can be branched."></div>
+		</div>
+	</div>
+</section>
+
+<section class="chapter" id="versions" data-clip="Versions" style="--tone: var(--sound)">
+	<div class="pin">
+		<div class="tell">
+			<h2>Go back to any version</h2>
+			<p class="for">For trying an idea without losing the cut you had.</p>
+			<ol class="beats">
+				<li data-at="0">
+					<h3>Every AI turn is saved</h3>
+					<p>Each request becomes a version, with a note of what changed. You can save a checkpoint of your own too.</p>
+				</li>
+				<li data-at="0.5">
+					<h3>Go back with one click</h3>
+					<p>Pick an earlier version and the whole timeline returns to it.</p>
+				</li>
+				<li data-at="0.72">
+					<h3>Branch from any point</h3>
+					<p>Try a different idea from there. Both cuts stay, as a list or as a graph.</p>
+				</li>
+			</ol>
+		</div>
+		<div class="show">
+			<div class="stage" data-scene="versions" role="img" aria-label="The FrameFlow revision graph. Versions one to four appear in a row, each carrying a small copy of its timeline. The selection jumps back to version two, the large timeline below returns to that cut, and a new version five branches from it."></div>
+		</div>
+	</div>
+</section>
+
+<section class="band agent" id="agent" data-clip="Agent" aria-labelledby="agent-h">
+	<div class="wrap">
+		<div>
+			<h2 id="agent-h">Bring your own AI agent</h2>
+			<p>Already use Claude Code or Codex? Turn on Agent access and it can work on the project you have open, with the same tools as the built-in assistant. Each change it makes is saved as a version you can undo.</p>
+			<p>Off until you switch it on. It listens on this computer only and needs the token the app shows you.</p>
+		</div>
+		<div class="term" role="img" aria-label="The Agent access setting switched on, and the command that connects Claude Code to FrameFlow on this computer.">
+			<div class="row" aria-hidden="true"><div><b>Agent access</b><br><span>Let an agent in your terminal read and edit the open project</span></div><i class="switch"></i></div>
+<pre aria-hidden="true"><i>$</i> claude mcp add --transport http <b>frameflow</b> \
+    http://127.0.0.1:47615/mcp \
+    --header <i>"Authorization: Bearer ••••••••••••"</i></pre>
+		</div>
+	</div>
+</section>
+
+<section class="band" id="how-it-works" aria-labelledby="how-h">
+	<div class="wrap">
+		<h2 id="how-h">How it works</h2>
+		<ol class="steps">
+			<li><h3>Add your footage</h3><p>Files or whole folders from your computer, or a link from YouTube or Google Drive. Footage is split into scenes and transcribed for you.</p>
+				<div class="piece" aria-hidden="true">
+					<div class="piece-row"><img src="media/talk.webp" alt="" loading="lazy" width="54" height="30"><span>take-1.mp4</span><small>1:03.9</small></div>
+					<div class="piece-row"><img src="media/broll.webp" alt="" loading="lazy" width="54" height="30"><span>surf-broll.mp4</span><small>0:10.9</small></div>
+					<div class="piece-row"><img src="media/cam2.webp" alt="" loading="lazy" width="54" height="30"><span>Cam02 / EP12_guest.mp4</span><small>0:55.6</small></div>
+					<div class="piece-field">Paste a YouTube or Drive link…</div>
+				</div></li>
+			<li><h3>Say what you want</h3><p>Or cut by hand. The assistant and your mouse work on the same timeline, so you can mix both in one edit.</p>
+				<div class="piece" aria-hidden="true">
+					<div class="piece-say">Make it vertical for Shorts and add captions.</div>
+					<div class="piece-say">Follow her face with a blur.</div>
+					<div class="piece-field piece-engine">Message Claude Code…</div>
+				</div></li>
+			<li><h3>Export</h3><p>MP4 for posting, or ProRes to hand to another editor. Landscape, vertical or square, up to 4K.</p>
+				<div class="piece" aria-hidden="true">
+					<div class="piece-pills"><span class="on">MP4 · H.264</span><span>H.265</span><span>ProRes 422 HQ</span></div>
+					<div class="piece-shapes"><i style="aspect-ratio:16/9" class="on"></i><i style="aspect-ratio:9/16"></i><i style="aspect-ratio:1"></i><small>1920 × 1080</small></div>
+					<div class="piece-bar"><b></b></div>
+					<div class="piece-row"><span>Exporting… 64%</span><small>0:22.6 of 0:35.3</small></div>
+				</div></li>
+		</ol>
+	</div>
+</section>
+
+<section class="band" id="features" data-clip="Features" aria-labelledby="feat-h">
+	<div class="wrap">
+		<div class="band-head">
+			<h2 id="feat-h">Everything FrameFlow does</h2>
+			<p>Every feature listed here is free to use today. Video opens the timeline editor and Images opens the image board. The editor has two modes you switch between at any time: Light shows the essentials, and Pro mode also shows the advanced tools marked here.</p>
+		</div>
+		<div class="features">
+			<div>
+				<h3>Video <small>the timeline editor</small></h3>
+				<dl>
+					<div><dt>Assistant</dt><dd>Ask for an edit in plain words. Choose Claude Code or Gemini to do it. Point it at a selection or the whole timeline, and attach a frame from the video to show what you mean.</dd></div>
+					<div><dt>Import</dt><dd>Files, whole folders, or a link from YouTube or Google Drive. Footage is split into scenes and transcribed for you.</dd></div>
+					<div><dt>Timeline</dt><dd>Several video and audio tracks. Split, trim, ripple delete, close gaps, duplicate, copy and paste, snapping, markers and chapters, undo and redo. A silence finder for long pauses.</dd></div>
+					<div><dt>Words</dt><dd>The transcript as a list. Search what was said, cut a word, or cut every match at once.</dd></div>
+					<div><dt>Captions</dt><dd>Made from the transcript and burned into the export.</dd></div>
+					<div><dt>Multicam</dt><dd>Sync cameras by sound. See every angle live and cut with the number keys. Pick the best microphone. Find who speaks when.</dd></div>
+					<div><dt>Motion graphics<sup>Pro mode</sup></dt><dd>Eight templates and your own HTML scenes, checked before they are drawn. Named moments you drag to retime. Keyframes and motion paths.</dd></div>
+					<div><dt>Titles</dt><dd>Plain titles in both modes. Generated backgrounds (solid, gradient, noise, bars) in Pro mode.</dd></div>
+					<div><dt>Transitions<sup>Pro mode</sup></dt><dd>58 transitions, dropped on a cut.</dd></div>
+					<div><dt>Effects<sup>Pro mode</sup></dt><dd>Exposure, contrast, saturation, gamma, warmth and hue. Eight looks, plus packs of your own. Sharpen, vibrance and blur.</dd></div>
+					<div><dt>Picture</dt><dd>Move, scale and rotate on the picture itself. Picture-in-picture on a second track. Green-screen keying. Landscape, vertical or square frames, up to 4K. Change speed and keep the pitch.</dd></div>
+					<div><dt>Sound</dt><dd>Waveforms, clip level and fades. Tracks know if they are voice, music or effects, and music ducks under speech. Loudness is set on export. Repair: denoise, remove rumble, even out level, compress.</dd></div>
+					<div><dt>Sound design<sup>Pro mode</sup></dt><dd>17 built-in sounds, and one button that adds a sound to each title. With an ElevenLabs key: generated voice, music and effects.</dd></div>
+					<div><dt>Tracking</dt><dd>Ask the assistant to follow a face or an object, and keep an emoji, a blob or a box on it.</dd></div>
+					<div><dt>Versions</dt><dd>Every AI turn is saved as a version. See them as a list or a graph, go back, branch, or save a checkpoint of your own.</dd></div>
+					<div><dt>Export</dt><dd>MP4 (H.264 or H.265) or ProRes 422 HQ, at the project's size or as a fast preview. Every export is listed in the project.</dd></div>
+				</dl>
+			</div>
+			<div>
+				<h3>Images <small>the image board</small></h3>
+				<dl>
+					<div><dt>Start</dt><dd>A request in plain words, your own images, or a reference video.</dd></div>
+					<div><dt>Board</dt><dd>Every request and every result is a box on a board. Branch from any box, delete a branch, and group boxes into named frames.</dd></div>
+					<div><dt>Variations</dt><dd>Ask for several samples at once and compare them side by side.</dd></div>
+					<div><dt>References</dt><dd>A result keeps the frames it was built from. Reuse them, or refine a result using all of them.</dd></div>
+					<div><dt>Improvise</dt><dd>Let the AI rewrite your request into a fuller, more detailed one.</dd></div>
+					<div><dt>Upscale</dt><dd>Enlarge a result two or four times.</dd></div>
+					<div><dt>Thumbnails</dt><dd>One button in the editor picks frames from your video, drafts the request and opens the board.</dd></div>
+					<div><dt>Models</dt><dd>Choose the model for each job: understanding, generating, upscaling.</dd></div>
+					<div><dt>Save</dt><dd>View a result full screen and save it as a file. The cost of the project's AI use is shown.</dd></div>
+				</dl>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="band" id="questions" data-clip="FAQ" aria-labelledby="faq-h">
+	<div class="wrap">
+		<h2 id="faq-h">Questions people ask</h2>
+		<div class="faq">
+			<details open>
+				<summary>What is FrameFlow?</summary>
+				<p>FrameFlow is a desktop AI video editor for macOS, Windows and Linux. You describe an edit in plain words and the assistant makes it on a real timeline, as ordinary clips, cuts and tracks. You can change anything by hand afterwards, and every AI change is saved as a version you can undo.</p>
+			</details>
+			<details>
+				<summary>Is FrameFlow free?</summary>
+				<p>Yes, today it is. Every feature FrameFlow has right now is free for personal and other noncommercial use, under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial License 1.0.0</a>. Commercial use needs a separate license. The AI features run on your own accounts (a Google Gemini API key, and optionally your Claude plan or an ElevenLabs key), so any AI cost is billed by those services, not by FrameFlow.</p>
+			</details>
+			<details>
+				<summary>What is the difference between Light and Pro mode?</summary>
+				<p>They are two views of the same editor, and you can switch between them at any time in the top bar. Light shows the essentials for cutting a video. Pro mode shows the advanced tools as well: motion graphics, transitions, effects and sound design. Both modes are currently free.</p>
+			</details>
+			<details>
+				<summary>Which computers does FrameFlow run on?</summary>
+				<p>FrameFlow runs on macOS (Apple Silicon, a signed and notarised .dmg), Windows (x64, an .exe installer) and Linux (x64, an .AppImage or .deb). There is no prebuilt installer for Intel Macs, but it can be built from source.</p>
+			</details>
+			<details>
+				<summary>What do I need to use the AI features?</summary>
+				<p>You need a Google Gemini API key, which FrameFlow asks for on first launch and uses for transcripts, scene descriptions and images. Optionally, Claude Code can do the editing on your own Claude plan, and an ElevenLabs key adds generated voice, music and sound effects.</p>
+			</details>
+			<details>
+				<summary>Does my footage leave my computer?</summary>
+				<p>Your projects and media stay in a folder on your computer. AI features send only the sound or frames they need to the AI service you chose. The AI never edits your media files: it proposes checked operations on the timeline.</p>
+			</details>
+			<details>
+				<summary>Can I still edit by hand?</summary>
+				<p>Yes. The assistant and your mouse work on the same timeline. You can split, trim, ripple delete, move clips, add tracks, markers and chapters, and undo or redo, with or without the assistant.</p>
+			</details>
+			<details>
+				<summary>Can FrameFlow edit a podcast recorded on several cameras?</summary>
+				<p>Yes. Add the files from every camera and FrameFlow lines them up by their sound. You then see every angle under the picture and can cut with the number keys while it plays, or ask the assistant to always show whoever is speaking.</p>
+			</details>
+			<details>
+				<summary>Does FrameFlow work with Claude Code or Codex?</summary>
+				<p>Yes. Turn on Agent access and an agent in your terminal can read and edit the project you have open, through a local MCP server with the same tools as the built-in assistant. It is off by default, listens on your computer only, and needs a token.</p>
+			</details>
+			<details>
+				<summary>What can FrameFlow export?</summary>
+				<p>FrameFlow exports MP4 (H.264 or H.265) for posting and ProRes 422 HQ for handing to another editor, in landscape, vertical or square frames up to 4K. Captions are burned into the export.</p>
+			</details>
+			<details>
+				<summary>How is FrameFlow different from other AI video tools?</summary>
+				<p>FrameFlow does not return a finished file you cannot change. Each request becomes ordinary edits on a real timeline, marked so you can see what the assistant touched, and saved as a version. You can adjust any cut by hand, go back, or branch from an earlier version.</p>
+			</details>
+		</div>
+	</div>
+</section>
+
+<section class="band get" id="download" data-clip="Download" aria-labelledby="get-h">
+	<div class="wrap">
+		<h2 id="get-h">Get FrameFlow</h2>
+		<div>
+			<ul class="platforms">
+				<li><a href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-apple"/></svg><span><b>macOS</b>Apple Silicon, signed and notarised</span><em>.dmg</em></a></li>
+				<li><a href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-windows"/></svg><span><b>Windows</b>x64. Not signed yet, so SmartScreen will warn</span><em>.exe</em></a></li>
+				<li><a href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-ubuntu"/></svg><span><b>Linux</b>x64</span><em>.AppImage, .deb</em></a></li>
+			</ul>
+			<p class="needs">You need a <a href="https://aistudio.google.com/app/apikey">Google Gemini API key</a>; FrameFlow asks for it on first launch. Free for personal and other noncommercial use.</p>
+		</div>
+	</div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+	<div class="wrap">
+		<div>
+			<p>FrameFlow is source-available, not open source. You can read, run, modify and share the code for noncommercial purposes under the PolyForm Noncommercial License 1.0.0. Commercial use needs a separate license.</p>
+			<p>The footage on this page is free stock video from Pexels and Mixkit. The animated scene is a real FrameFlow motion layer; the app pieces and the example thumbnails are drawn for this page.</p>
+		</div>
+		<nav aria-label="Project">
+			<a href="https://github.com/navidshad/frameflow">GitHub</a>
+			<a href="https://github.com/navidshad/frameflow/releases">Releases</a>
+			<a href="https://github.com/navidshad/frameflow/blob/main/LICENSE">License</a>
+			<a href="/privacy">Privacy</a>
+			<a href="/support">Support</a>
+		</nav>
+	</div>
+</footer>
+
+<nav class="scrub" id="scrub" aria-label="Page timeline">
+	<div class="now" aria-hidden="true">Intro</div>
+	<div class="lane"><div class="head" aria-hidden="true"></div></div>
+</nav>
+
+<script src="js/scenes.js" defer></script>
+<script src="js/usecases.js" defer></script>
+<script src="js/strip.js" defer></script>
+<script src="js/scroll.js" defer></script>
+</body>
+</html>

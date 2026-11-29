@@ -1,0 +1,35 @@
+# FrameFlow
+
+> FrameFlow is a desktop AI video editor for macOS, Windows and Linux. You describe an edit in plain words and the assistant makes it on a real timeline, as ordinary clips, cuts and tracks. You can change anything by hand afterwards, and every AI change is saved as a version you can undo.
+
+Key facts:
+
+- Platforms: macOS (Apple Silicon, signed and notarised .dmg), Windows x64 (.exe), Linux x64 (.AppImage, .deb).
+- Price: currently free for personal and other noncommercial use, with every current feature included (PolyForm Noncommercial License 1.0.0). Commercial use needs a separate license. It is source-available, not open source.
+- Needs: a Google Gemini API key (transcripts, scene descriptions, images). Optional: Claude Code on your own Claude plan to do the editing; an ElevenLabs key for generated voice, music and sound.
+- Privacy: projects and media stay in a folder on your computer. AI features send only the sound or frames they need to the AI service you chose.
+
+## What people use it for
+
+- Clean up a talking video: one sentence removes filler words, false starts and long pauses. Each cut is marked on the timeline and can be adjusted or undone.
+- Cut a multicam podcast: cameras are synced by their sound; cut with the number keys while it plays, or ask the assistant to show whoever is speaking.
+- Motion graphics: a motion layer is a small HTML page drawn frame by frame, so it can be a whole animated scene. Eight templates, your own scenes, or ask the assistant. Shown in Pro mode.
+- Thumbnails: one button picks frames from the video, drafts the request and opens an image board where every version can be compared and branched.
+- Versions: every AI turn is saved as a version. Go back, branch, or save your own checkpoint.
+- Agent access: Claude Code or Codex can edit the open project through a local MCP server (off by default, 127.0.0.1 only, token required).
+
+## Features
+
+- Timeline: several video and audio tracks, split, trim, ripple delete, close gaps, snapping, markers and chapters, undo and redo, silence finder.
+- Words: the transcript as a list; search, cut a word, or cut every match at once. Captions are made from the transcript and burned into the export.
+- Picture: move, scale, rotate, picture-in-picture, green-screen keying, speed change with pitch kept; landscape, vertical or square frames up to 4K.
+- Sound: waveforms, levels and fades, music ducking under speech, loudness on export, repair (denoise, rumble, level, compress).
+- Light and Pro are two modes of the same editor. Light shows the essentials; Pro mode also shows motion graphics, 58 transitions, effects and looks, and sound design. Both modes are currently free.
+- Export: MP4 (H.264 or H.265) or ProRes 422 HQ.
+- Images workspace: an image board with requests, variations, references, upscaling and model choice.
+
+## Links
+
+- [Download the latest release](https://github.com/navidshad/frameflow/releases/latest)
+- [Source code and documentation](https://github.com/navidshad/frameflow)
+- [License](https://github.com/navidshad/frameflow/blob/main/LICENSE)

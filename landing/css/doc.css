@@ -1,0 +1,25 @@
+/* Plain text pages (privacy, support). Same ground, ink and type as the landing page. */
+
+body.doc { padding-bottom: 0; }
+.doc main { padding-block: clamp(48px, 9vh, 104px); }
+.doc article { max-width: 68ch; }
+.doc .kicker { font: 600 13px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.doc h1 { margin-top: 14px; font-size: clamp(36px, 5vw, 60px); line-height: 1; letter-spacing: -.035em; }
+.doc .updated { margin-top: 16px; color: var(--ink-3); font-size: 15px; }
+.doc h2 { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--hair); font-size: 22px; letter-spacing: -.015em; }
+.doc h3 { margin-top: 28px; font-size: 17px; }
+.doc p, .doc li { color: var(--ink-2); }
+.doc p { margin-top: 14px; }
+.doc strong { color: var(--ink); font-weight: 700; }
+.doc ul { margin: 14px 0 0; padding-left: 1.2em; }
+.doc li + li { margin-top: 8px; }
+.doc a { color: var(--ink); text-decoration-color: var(--hair-strong); text-underline-offset: 4px; }
+.doc a:hover { text-decoration-color: currentColor; }
+.doc .lede { margin-top: 20px; }
+.doc .contact { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.doc .site-foot { margin-top: 0; }
+
+@media (max-width: 720px) {
+	:root { --gutter: 16px; }
+	.doc .site-nav a:not(.btn) { display: none; }
+}
