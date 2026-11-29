@@ -109,7 +109,8 @@ receives or stores it, so it is not "collected" in Apple's sense. The privacy po
 > FrameFlow is a desktop video editor driven by chat.
 >
 > SIGN-IN: Editing works without an account. Exporting a video asks for a free FrameFlow account
-> (Sign in with Apple, Google, or email). Demo account: [REVIEW EMAIL] / [REVIEW PASSWORD]. Account
+> (Sign in with Apple, Google, or email). Demo account: frameflow.review@codebridger.co.uk /
+> [REVIEW PASSWORD] (choose "Continue with email", then "Sign in"). Account
 > deletion: Settings › Account › Delete account.
 >
 > AI KEY: FrameFlow's transcripts and assistant run on the user's own Google Gemini API key, entered
