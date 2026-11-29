@@ -1,7 +1,10 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { ThreadType } from '@shared/types'
+import { resolveEdition } from '@shared/edition'
 
 const api = {
+	/** 'mas' in the Mac App Store build (or FRAMEFLOW_EDITION=mas), else 'direct'. See @shared/edition. */
+	edition: resolveEdition((process as { mas?: boolean }).mas, process.env),
 	/** The real path of a file dropped on the window. */
 	pathForFile: (file: File): string => webUtils.getPathForFile(file),
 	selectVideo: () => ipcRenderer.invoke('select-video'),

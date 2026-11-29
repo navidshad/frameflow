@@ -10,6 +10,7 @@ import { AgentServer, type AgentServerEvent } from './server'
 import { installRendererBridge, lastProjectId, lastProjectTitle, rendererBridge } from './rendererBridge'
 import { initRoundIpc, roundBook } from './roundStore'
 import { requestedTokenFile, writeTokenFile } from './tokenFile'
+import { features } from '../edition'
 
 /**
  * Agent access, wired to the app: the Settings card's IPC, the server's
@@ -24,7 +25,7 @@ let server: AgentServer | null = null
 let lastError: string | undefined
 
 /** Where the launcher asked for the token to be written (`--agent-token-file`); null = nowhere. */
-const tokenFile = requestedTokenFile(process.argv, process.env)
+const tokenFile = features.envOverrides ? requestedTokenFile(process.argv, process.env) : null
 
 function exportTokenFile(): void {
 	if (!tokenFile) return

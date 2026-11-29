@@ -1,0 +1,55 @@
+# The Mac App Store build. Everything not set here comes from electron-builder.yml.
+#
+#   npm run build:mas      → dist/mas-arm64/FrameFlow.app and the .pkg to upload
+#
+# What differs from the website DMG, and why:
+# - Its own bundle id. `com.frameflow.app` belongs to another developer on the App
+#   Store, so the store build is `com.codebridger.frameflow` (team LT2PL7NDY6). The
+#   two can be installed side by side: each gets its own sandbox container.
+# - App Sandbox instead of the hardened runtime (build/entitlements.mas*.plist).
+# - An LGPL FFmpeg. The DMG ships a GPL build with x264/x265; GPL terms conflict with
+#   App Store distribution, so this build copies vendor/ffmpeg-lgpl instead
+#   (FRAMEFLOW_FFMPEG_VARIANT=lgpl node scripts/fetch-ffmpeg.mjs).
+# - No yt-dlp. URL import is off in this edition (src/shared/edition.ts), and the
+#   binary would otherwise sit in the bundle unused.
+extends: ./electron-builder.yml
+
+appId: com.codebridger.frameflow
+
+asarUnpack:
+  - '**/node_modules/onnxruntime-node/bin/**'
+
+files:
+  - '!vendor'
+  - '!node_modules/onnxruntime-node/bin/napi-v6/!(${platform})/**'
+  - '!node_modules/onnxruntime-node/bin/napi-v6/${platform}/!(${arch})/**'
+  - '!**/node_modules/ytdlp-nodejs/bin/**'
+
+extraResources:
+  - from: vendor/ffmpeg-lgpl
+    to: ffmpeg
+    filter:
+      - '**/*'
+      - '!.target'
+  - from: vendor/models
+    to: models
+    filter:
+      - '**/*'
+
+mas:
+  type: distribution
+  category: public.app-category.video
+  minimumSystemVersion: 13.0.0
+  hardenedRuntime: false
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
+  # The "FrameFlow Mac App Store" profile from developer.apple.com, downloaded into
+  # build/. It is not a secret, but it expires yearly with the distribution cert.
+  provisioningProfile: build/embedded.provisionprofile
+  extendInfo:
+    ElectronTeamID: LT2PL7NDY6
+    # FrameFlow only uses HTTPS and the OS's own crypto: exempt from export filings.
+    ITSAppUsesNonExemptEncryption: false
+
+# Nothing is published from a store build; uploads go through App Store Connect.
+publish: null

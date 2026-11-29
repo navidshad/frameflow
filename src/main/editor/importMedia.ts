@@ -8,6 +8,7 @@ import { settingsManager } from '../settings'
 import { importKindOf, VIDEO_EXTENSIONS, AUDIO_EXTENSIONS } from '@shared/mediaFiles'
 import * as editorAssets from './assets'
 import * as editorPreprocess from './preprocess'
+import { hasLastingAccess } from '../access'
 
 /**
  * Bringing media into an editor project: a link (YouTube and the other sites
@@ -77,8 +78,12 @@ export async function importMediaFromFile(
 	}
 	// Match the download scratch dirs specifically: the artifact root holds every project.
 	const isFreshDownload = resolved.startsWith(path.join(settingsManager.getTempDir(), 'download-'))
+	// App Store build: a dropped file, or a path an agent named, is readable only until
+	// the app quits. Copy it in (a clone on APFS: instant, no extra space) so the
+	// project still opens next launch. Picked files and folders are referenced as usual.
+	const keepInPlace = !isFreshDownload && hasLastingAccess(resolved)
 	const asset = await editorAssets.createMediaAsset(threadId, {
-		sourcePath: resolved, name, referenceInPlace: !isFreshDownload, move: isFreshDownload
+		sourcePath: resolved, name, referenceInPlace: keepInPlace, move: isFreshDownload
 	})
 	if (options.discardUnreadable && asset?.preprocessState === 'error') {
 		const reason = asset.preprocessError || 'Could not read media metadata (corrupt or unsupported file).'

@@ -1,5 +1,6 @@
 import { existsSync } from 'fs'
 import { join, dirname } from 'path'
+import { features } from '../edition'
 
 /**
  * Resolves the vendored FFmpeg and FFprobe executables.
@@ -42,7 +43,7 @@ function findVendorDir(from: string): string | null {
  * 3. vendor/ffmpeg somewhere above the cwd — dev and tests.
  */
 export function getFFmpegDir(): string {
-	const override = process.env.FRAMEFLOW_FFMPEG_DIR
+	const override = features.envOverrides ? process.env.FRAMEFLOW_FFMPEG_DIR : undefined
 	if (override && existsSync(override)) return override
 
 	if (process.resourcesPath) {

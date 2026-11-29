@@ -17,6 +17,8 @@ import { detectCli, locate, recordRunFailure } from './detect'
 import { enginePermissions, runEngineTurn, type EngineRunResult } from './runner'
 import { runLoopEngineTurn } from './loopEngine'
 import { probeMotionPage } from '../motion/probe'
+import { engineForEdition } from '@shared/edition'
+import { features } from '../edition'
 import { hasPromptableContent } from '@shared/tracks'
 
 /**
@@ -58,7 +60,9 @@ const state = (): EngineState => ({
 
 function detectAll(): Promise<EngineDetection[]> {
 	if (!detecting) {
-		detecting = Promise.all(CLI_ENGINE_IDS.map((id) => detectCli(id).catch((): EngineDetection => ({ id, status: 'missing' }))))
+		// The MAS build has no CLI engines to look for: nothing is spawned, no login shell is read.
+		const ids = features.cliEngines ? CLI_ENGINE_IDS : []
+		detecting = Promise.all(ids.map((id) => detectCli(id).catch((): EngineDetection => ({ id, status: 'missing' }))))
 			.then((found) => {
 				detections = found
 				return found
@@ -129,7 +133,7 @@ export function runEnginePrompt(options: {
 	attachments?: PromptAttachmentInput[]
 }): { turnId: string } {
 	const settings = settingsManager.getEngineSettings()
-	const id: EngineId = options.engine ?? settings.engine
+	const id: EngineId = engineForEdition(options.engine ?? settings.engine, features)
 	const label = ENGINES[id].label
 	const turnId = uuidv4()
 	const engine: PromptTurnEngine = {
