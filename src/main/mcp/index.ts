@@ -11,6 +11,7 @@ import { installRendererBridge, lastProjectId, lastProjectTitle, rendererBridge 
 import { initRoundIpc, roundBook } from './roundStore'
 import { requestedTokenFile, writeTokenFile } from './tokenFile'
 import { features } from '../edition'
+import { installClaudeExtension } from '../claudeExtension'
 
 /**
  * Agent access, wired to the app: the Settings card's IPC, the server's
@@ -132,6 +133,19 @@ export function initAgentAccess(): void {
 		settingsManager.updateAgentAccess({ permissions })
 		broadcastState()
 		return state()
+	})
+
+	// "Add FrameFlow to the Claude app": turns AI apps on if they are off, then hands
+	// the Claude app an extension made for this address and token.
+	ipcMain.handle('install-claude-extension', async () => {
+		if (!settingsManager.getAgentAccess().enabled) {
+			settingsManager.updateAgentAccess({ enabled: true })
+			await start()
+			broadcastState()
+		}
+		const address = url(server?.port ?? null)
+		if (!address) return { ok: false, reason: 'error', message: lastError || 'FrameFlow could not start the connection for AI apps.' }
+		return installClaudeExtension({ url: address, token: settingsManager.getAgentToken() })
 	})
 
 	// The token never crosses into the renderer: main writes it to the clipboard.

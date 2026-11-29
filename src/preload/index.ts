@@ -250,6 +250,7 @@ const api = {
 	copyAgentToken: () => ipcRenderer.invoke('copy-agent-token'),
 	copyAgentSnippet: (kind: 'claude' | 'codex') => ipcRenderer.invoke('copy-agent-snippet', kind),
 	newAgentToken: () => ipcRenderer.invoke('new-agent-token'),
+	installClaudeExtension: () => ipcRenderer.invoke('install-claude-extension'),
 	disconnectAgentSession: (sessionId: string) => ipcRenderer.invoke('disconnect-agent-session', sessionId),
 	onAgentAccessState: (callback: (state: any) => void) => {
 		const listener = (_event: any, state: any) => callback(state)
