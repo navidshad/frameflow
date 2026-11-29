@@ -67,7 +67,7 @@
 	<div v-else>
 		<p v-if="lede" class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">{{ lede }}</p>
 		<div class="mt-4 flex flex-col gap-2">
-			<button class="h-10 rounded-md bg-zinc-50 text-zinc-950 font-semibold text-[13px] inline-flex items-center justify-center gap-2.5 hover:bg-white transition disabled:opacity-60"
+			<button class="h-10 rounded-md bg-zinc-950 text-white hover:bg-black dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-white font-semibold text-[13px] inline-flex items-center justify-center gap-2.5 transition disabled:opacity-60"
 				:disabled="!!store.busy" @click="browser('apple')">
 				<svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>
 				Continue with Apple

@@ -19,6 +19,8 @@ import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 const url = process.env.FRAMEFLOW_MCP_URL || 'http://127.0.0.1:47615/mcp'
 const token = process.env.FRAMEFLOW_TOKEN || ''
 
+const STALE_TOKEN =
+	'FrameFlow turned this connection away: its access token has changed. In FrameFlow, open Settings › AI, choose Claude app, and press Add again.'
 const NOT_RUNNING =
 	'FrameFlow is not reachable. Open FrameFlow, and in Settings › AI turn on “Let AI apps edit the open project”. Then try again.'
 
@@ -36,9 +38,9 @@ function connect(): StreamableHTTPClientTransport {
 }
 
 /** A request FrameFlow could not take is answered here, so Claude shows why instead of hanging. */
-function refuse(message: JSONRPCMessage): void {
+function refuse(message: JSONRPCMessage, why: string): void {
 	if (!('id' in message) || !('method' in message)) return
-	void claude.send({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: NOT_RUNNING } })
+	void claude.send({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: why } })
 }
 
 claude.onmessage = async (message) => {
@@ -51,7 +53,9 @@ claude.onmessage = async (message) => {
 	} catch (error: any) {
 		process.stderr.write(`[frameflow] ${error?.message || error}\n`)
 		frameflow = null
-		refuse(message)
+		// A 401/403 means FrameFlow answered but no longer knows this token.
+		const status = Number(error?.code)
+		refuse(message, status === 401 || status === 403 || /\b(401|403)\b|access token/i.test(String(error?.message)) ? STALE_TOKEN : NOT_RUNNING)
 	}
 }
 

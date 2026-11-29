@@ -17,7 +17,7 @@
 						</span>
 						<div class="min-w-0">
 							<div class="font-semibold" :class="i > step ? 'text-zinc-500 dark:text-zinc-400' : ''">{{ s.title }}</div>
-							<div class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 truncate" :class="i < step && s.mono ? 'font-mono' : ''">{{ i < step ? s.done : s.sub }}</div>
+							<div class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400" :class="i < step && s.mono ? 'font-mono truncate' : 'leading-snug'">{{ i < step ? s.done : s.sub }}</div>
 						</div>
 					</li>
 				</ol>
@@ -190,7 +190,8 @@ const checks = computed(() => buildChecks({
 }))
 const canStart = computed(() => checksPass(checks.value))
 /** Shown only when something stops Start; when all is well the step stays quiet. */
-const failedChecks = computed(() => checks.value.filter((c) => c.state === 'bad'))
+// The key has its own line above (Checking…, Key works, the error); this lists only what that does not show.
+const failedChecks = computed(() => checks.value.filter((c) => c.state === 'bad' && c.id !== 'gemini'))
 
 // "Connect an app" turns AI apps on (the MCP server) and shows how each app connects.
 const connectOpen = ref(false)

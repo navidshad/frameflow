@@ -1,5 +1,5 @@
 <template>
-	<label :for="id" class="lbl block">API key</label>
+	<label :for="id" :class="showLabel ? 'lbl block' : 'sr-only'">{{ showLabel ? 'API key' : 'ElevenLabs API key' }}</label>
 	<input :id="id" v-model="draft" type="password" class="field font-mono" autocomplete="off" spellcheck="false"
 		:placeholder="saved ? 'A key is saved. Paste a new one to replace it.' : 'Paste your ElevenLabs key'"
 		@keydown.enter="save" />
@@ -18,7 +18,7 @@ import { useAudioStore } from '../../stores/audioStore'
  * and in Settings › Audio, so the same key looks and works the same in both.
  */
 
-withDefaults(defineProps<{ id?: string }>(), { id: 'el-key' })
+withDefaults(defineProps<{ id?: string; /** Off where the row's title already names it. */ showLabel?: boolean }>(), { id: 'el-key', showLabel: true })
 
 const audio = useAudioStore()
 const draft = ref('')

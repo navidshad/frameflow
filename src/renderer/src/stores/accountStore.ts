@@ -54,9 +54,11 @@ export const useAccountStore = defineStore('account', () => {
 
 	let readyWaiters: Array<() => void> = []
 	onAuthStateChanged(firebaseAuth(), (user) => {
-		account.value = stateOf(user)
-		api?.setAccountState?.(account.value)
+		const next = stateOf(user)
+		account.value = next
 		ready.value = true
+		// The plain object, not the reactive copy: IPC cannot clone a Vue proxy.
+		try { api?.setAccountState?.({ ...next }) } catch (e) { console.warn('[account] could not report the state to main:', e) }
 		readyWaiters.forEach((resolve) => resolve())
 		readyWaiters = []
 	})

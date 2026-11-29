@@ -23,7 +23,7 @@
 			</div>
 		</SettingsRow>
 		<SettingsRow title="ElevenLabs API key" description="Generated voices, sound effects and music. Optional: the built-in synth works without it." top>
-			<ElevenLabsKeyField id="ai-el-key" />
+			<ElevenLabsKeyField id="ai-el-key" :show-label="false" />
 		</SettingsRow>
 		<!-- The website build can also chat through the Claude Code CLI; the App Store build cannot run it. -->
 		<SettingsRow v-if="features.cliEngines" title="Claude Code">
