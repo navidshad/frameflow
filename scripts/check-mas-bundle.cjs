@@ -7,7 +7,7 @@
 // Resources/ffmpeg path, which left a mixed binary codesign rejected after twenty
 // minutes of signing everything else.
 const { createHash } = require('node:crypto')
-const { createReadStream, existsSync, readdirSync, statSync } = require('node:fs')
+const { createReadStream, existsSync, readFileSync, readdirSync, statSync } = require('node:fs')
 const path = require('node:path')
 
 const sha256 = (file) =>
@@ -43,10 +43,22 @@ exports.default = async function checkMasBundle(context) {
 			problems.push(`${name} in the bundle is not vendor/ffmpeg-lgpl/${name} (a second extraResources entry writing to Resources/ffmpeg?)`)
 	}
 
+	// Info.plist is built from the `mac:` block, not `mas:`; values set only under mas:
+	// silently never arrive (it happened to both of these).
+	const plist = readFileSync(path.join(app, 'Contents/Info.plist'), 'utf8')
+	const plistValue = (key) => {
+		const m = plist.match(new RegExp(`<key>${key}</key>\\s*(?:<string>([^<]*)</string>|<(true|false)\\s*/>)`))
+		return m ? (m[1] ?? m[2]) : undefined
+	}
+	if (plistValue('LSApplicationCategoryType') !== 'public.app-category.video')
+		problems.push(`Info.plist LSApplicationCategoryType is ${plistValue('LSApplicationCategoryType')}, expected public.app-category.video (set it under mac:)`)
+	if (plistValue('ITSAppUsesNonExemptEncryption') !== 'false')
+		problems.push('Info.plist lacks ITSAppUsesNonExemptEncryption = false (set it under mac.extendInfo)')
+
 	for (const file of walk(app)) {
 		if (/yt-?dlp/i.test(path.basename(file))) problems.push(`yt-dlp binary in the bundle: ${path.relative(app, file)}`)
 	}
 
 	if (problems.length) throw new Error(`Mac App Store bundle check failed:\n  - ${problems.join('\n  - ')}`)
-	console.log('  • MAS bundle check  ffmpeg, ffprobe and licence match vendor/ffmpeg-lgpl; no yt-dlp')
+	console.log('  • MAS bundle check  ffmpeg, ffprobe and licence match vendor/ffmpeg-lgpl; no yt-dlp; Info.plist category + encryption key set')
 }

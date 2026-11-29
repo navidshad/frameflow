@@ -54,20 +54,25 @@ extraResources:
     filter:
       - '**/*'
 
-mas:
-  type: distribution
+# Info.plist comes from `mac:` even for the mas target: electron-builder's MacPackager
+# reads category, minimumSystemVersion and extendInfo from the mac block, and the mas
+# block only feeds signing. Set under mas: alone, these never reached the plist.
+mac:
   category: public.app-category.video
   minimumSystemVersion: 13.0.0
+  extendInfo:
+    ElectronTeamID: LT2PL7NDY6
+    # FrameFlow only uses HTTPS and the OS's own crypto: exempt from export filings.
+    ITSAppUsesNonExemptEncryption: false
+
+mas:
+  type: distribution
   hardenedRuntime: false
   entitlements: build/entitlements.mas.plist
   entitlementsInherit: build/entitlements.mas.inherit.plist
   # The "FrameFlow Mac App Store" profile from developer.apple.com, downloaded into
   # build/. It is not a secret, but it expires yearly with the distribution cert.
   provisioningProfile: build/embedded.provisionprofile
-  extendInfo:
-    ElectronTeamID: LT2PL7NDY6
-    # FrameFlow only uses HTTPS and the OS's own crypto: exempt from export filings.
-    ITSAppUsesNonExemptEncryption: false
 
 # Runs after the app is assembled and before it is signed, so a wrong FFmpeg stops the
 # build before twenty minutes of codesigning.
