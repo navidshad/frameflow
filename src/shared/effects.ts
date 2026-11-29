@@ -88,7 +88,7 @@ const number = (
 ): EffectParam => ({ kind: 'number', key, label, min, max, step, default: def, unit })
 
 /**
- * One slider, one idea. `eq` could carry brightness, contrast, saturation and
+ * One slider, one idea. One lookup could carry brightness, contrast, saturation and
  * gamma in a single filter, but as separate effects a clip holds only what it
  * needs and the inspector shows a slider per idea rather than a wall of four.
  */
@@ -137,7 +137,7 @@ function warmthCss(kelvin: number): string {
 }
 
 /**
- * `eq=brightness` ADDS the same amount to every pixel: v on the 0..255 luma
+ * Exposure (`eq` brightness, see eqLut) ADDS the same amount to every pixel: v on the 0..255 luma
  * codes, and the 16..235 luma range spans the whole of RGB, so every channel
  * moves by v * 255 * 255/219 levels (measured against the real filter to within
  * five levels from -0.5 to 0.5, see exposure.test.ts). CSS `brightness()` MULTIPLIES, which
@@ -158,27 +158,70 @@ export function exposureShiftLevels(v: number): number {
 	return (v * 255 * 255) / 219
 }
 
+/**
+ * ffmpeg's `eq`, rebuilt from LGPL parts. `eq` is GPL-only, and the App Store
+ * build ships an LGPL FFmpeg, so the Adjust effects use `lutyuv` with eq's own
+ * arithmetic (libavfilter/vf_eq.c), measured to match it level for level:
+ *
+ * - brightness, contrast (luma) and saturation (chroma) take eq's integer path:
+ *   out = (in · ⌊c·4096⌋ >> 12) + ⌊⌊100b + 100⌋ · 511 / 200⌋ − 128 − ⌊c·4096⌋/32;
+ * - gamma takes eq's table: out = 256 · (in/255)^(1/γ).
+ *
+ * Both are written over `maxval`, scaled by (maxval + 1)/256, so a 10-bit
+ * source gets the same curve at its own depth. Expressions are single-quoted:
+ * their commas must not split the filter graph.
+ */
+/**
+ * `lutyuv`'s own `maxval` is the broadcast-range top (235 for luma, 240 for
+ * chroma, times 4 at 10-bit), not the full scale eq works on. So the depth
+ * factor k (1 at 8-bit, 4 at 10-bit) is taken from it per plane, and the full
+ * scale is 256·k − 1.
+ */
+const DEPTH = { y: '(maxval/235)', uv: '(maxval/240)' } as const
+
+function eqLinear(brightness: number, contrast: number, plane: keyof typeof DEPTH): string {
+	// eq keeps its parameters as 32-bit floats: 0.29 is 0.28999999… there, which
+	// truncates differently from the double 0.29. Math.fround makes the same float.
+	const c = Math.trunc(Math.fround(contrast) * 4096)
+	const b = Math.trunc((Math.trunc(100 * Math.fround(brightness) + 100) * 511) / 200) - 128 - Math.trunc(c / 32)
+	const k = DEPTH[plane]
+	// c/4096 is an exact binary fraction; String() prints all of it (fmt would round).
+	return `'clip(floor(val*${String(c / 4096)})+(${b})*${k},0,256*${k}-1)'`
+}
+
+function eqLut(o: { brightness?: number; contrast?: number; gamma?: number; saturation?: number }): string {
+	// Every plane is named: a plane lutyuv is not given defaults to `clipval`,
+	// which would squeeze it into broadcast range (16..235), and eq leaves it alone.
+	let y = 'val', uv = 'val'
+	if (o.gamma !== undefined) {
+		const k = DEPTH.y
+		y = `'clip(floor(256*${k}*pow(val/(255*${k}),${String(1 / Math.fround(o.gamma))})),0,256*${k}-1)'`
+	} else if (o.saturation !== undefined) uv = eqLinear(0, o.saturation, 'uv')
+	else y = eqLinear(o.brightness ?? 0, o.contrast ?? 1, 'y')
+	return `lutyuv=y=${y}:u=${uv}:v=${uv}`
+}
+
 const ADJUST: EffectDef[] = [
 	adjust('exposure', 'Exposure', 'Lifts or drops the whole picture.',
 		number('amount', 'Amount', -0.5, 0.5, 0.01, 0),
-		(v) => (v === 0 ? '' : `eq=brightness=${fmt(v)}`),
+		(v) => (v === 0 ? '' : eqLut({ brightness: v })),
 		(v) => (v === 0 ? '' : exposureCss(v))),
 
 	adjust('contrast', 'Contrast', 'Pushes shadows down and highlights up.',
 		number('amount', 'Amount', 0, 3, 0.01, 1),
-		(v) => (v === 1 ? '' : `eq=contrast=${fmt(v)}`),
+		(v) => (v === 1 ? '' : eqLut({ contrast: v })),
 		(v) => (v === 1 ? '' : `contrast(${fmt(v)})`)),
 
 	adjust('saturation', 'Saturation', 'How strong the colours are. Zero is black and white.',
 		number('amount', 'Amount', 0, 3, 0.01, 1),
-		(v) => (v === 1 ? '' : `eq=saturation=${fmt(v)}`),
+		(v) => (v === 1 ? '' : eqLut({ saturation: v })),
 		(v) => (v === 1 ? '' : `saturate(${fmt(v)})`)),
 
 	// No CSS equivalent exists for gamma, so the monitor shows this one
 	// unchanged rather than guessing.
 	adjust('gamma', 'Gamma', 'Midtones only — brightens without blowing the highlights.',
 		number('amount', 'Amount', 0.3, 3, 0.01, 1),
-		(v) => (v === 1 ? '' : `eq=gamma=${fmt(v)}`)),
+		(v) => (v === 1 ? '' : eqLut({ gamma: v }))),
 
 	adjust('warmth', 'Warmth', 'Cools toward blue or warms toward orange.',
 		number('kelvin', 'Temperature', 2000, 12000, 100, 6500, 'K'),
