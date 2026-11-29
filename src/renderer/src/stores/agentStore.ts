@@ -5,6 +5,8 @@ import type { AgentFocus } from '@shared/engines'
 import type { EditorRevisionSummary } from '@shared/types'
 import { applyRoundEvent, editingBanner, type AgentLock, type AgentRound, type EditingBanner, type RoundEvent } from '@shared/agentRounds'
 import { useEditorStore } from './editorStore'
+import { useAccountStore } from './accountStore'
+import { AGENT_EXPORT_NEEDS_ACCOUNT, exportNeedsAccount } from '@shared/accountGate'
 
 /**
  * External agents (MCP), renderer side.
@@ -194,6 +196,7 @@ export const useAgentStore = defineStore('agent', () => {
 
 	const answer = async (kind: string, payload: any): Promise<unknown> => {
 		const editor = useEditorStore()
+		const account = useAccountStore()
 		const open = editorIsOpen() && !!editor.doc && !!editor.threadId && !editor.loading
 		switch (kind) {
 			case 'get-project': {
@@ -259,6 +262,8 @@ export const useAgentStore = defineStore('agent', () => {
 				if (!open) return { ok: false, error: 'No project is open in the editor.' }
 				if (editor.isRendering) return { ok: false, error: 'An export is already running. Wait for it to finish.' }
 				if (!editor.canExport) return { ok: false, error: 'Nothing to export: the timeline is empty or its media is not ready.' }
+				await account.whenReady()
+				if (exportNeedsAccount({ quality: 'original', origin: 'agent' }, account.account)) return { ok: false, error: AGENT_EXPORT_NEEDS_ACCOUNT }
 				editor.startExportBatch('original', ['h264'])
 				return { ok: true, detail: 'Export started (H.264, original quality). FrameFlow shows its progress; the file lands in the project’s exports folder.' }
 			}

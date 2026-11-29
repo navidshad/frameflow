@@ -28,6 +28,7 @@ import { dependencyManager } from './dependencies/manager'
 import { checkYtDlpFreshness } from './dependencies/ytdlp-updater'
 import { features } from './edition'
 import { openPanel, restoreAccess } from './access'
+import { initAuthIpc } from './auth'
 import * as editorAssets from './editor/assets'
 import { importMediaFromFile, importMediaFromUrl } from './editor/importMedia'
 import { expandMediaPaths } from './editor/expandMedia'
@@ -158,6 +159,7 @@ app.whenReady().then(() => {
 
 	// MCP agent access: off unless the user turned it on in Settings.
 	initAgentAccess()
+	initAuthIpc()
 	initMotionIpc()
 	initEngines()
 

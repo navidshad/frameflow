@@ -8,6 +8,10 @@ const api = {
 	/** The real path of a file dropped on the window. */
 	pathForFile: (file: File): string => webUtils.getPathForFile(file),
 	selectVideo: () => ipcRenderer.invoke('select-video'),
+	// FrameFlow account: Apple/Google sign-in in the browser, and the state main keeps for agents.
+	authBrowserSignIn: (provider: 'apple' | 'google') => ipcRenderer.invoke('auth-browser-sign-in', provider),
+	authBrowserCancel: () => ipcRenderer.invoke('auth-browser-cancel'),
+	setAccountState: (state: unknown) => ipcRenderer.send('auth-state', state),
 	fetchVideoFormats: (url: string) => ipcRenderer.invoke('fetch-video-formats', url),
 	downloadVideo: (url: string, resolution?: string) => ipcRenderer.invoke('download-video', url, resolution),
 	onDownloadProgress: (callback: (percent: number) => void) => {
