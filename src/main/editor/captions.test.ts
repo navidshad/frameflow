@@ -120,13 +120,30 @@ describe('cuesForDoc', () => {
 })
 
 describe('burnVideoOpts', () => {
-	// Measured, not assumed: veryfast halves the time of medium at the same size,
-	// and the hardware encoder was no faster than medium (see captions.ts).
-	it('runs x264 at veryfast and keeps its quality', () => {
-		const opts = burnVideoOpts()
-		expect(opts.slice(0, 2)).toEqual(['-c:v', 'libx264'])
-		expect(opts[opts.indexOf('-preset') + 1]).toBe('veryfast')
-		expect(opts[opts.indexOf('-crf') + 1]).toBe('18')
-		expect(opts).not.toContain('h264_videotoolbox')
+	// Measured, not assumed: veryfast halves the time of medium at the same size
+	// (see captions.ts).
+	it('runs x264 at veryfast off macOS and keeps its quality', () => {
+		for (const platform of ['win32', 'linux']) {
+			const opts = burnVideoOpts(platform, 'x64')
+			expect(opts.slice(0, 2)).toEqual(['-c:v', 'libx264'])
+			expect(opts[opts.indexOf('-preset') + 1]).toBe('veryfast')
+			expect(opts[opts.indexOf('-crf') + 1]).toBe('18')
+			expect(opts).not.toContain('h264_videotoolbox')
+		}
+	})
+
+	// The App Store edition's LGPL ffmpeg has no x264, so macOS must never ask for it.
+	it('uses VideoToolbox on macOS: constant quality on Apple Silicon, a bitrate on Intel', () => {
+		const arm = burnVideoOpts('darwin', 'arm64')
+		expect(arm.slice(0, 2)).toEqual(['-c:v', 'h264_videotoolbox'])
+		expect(arm[arm.indexOf('-q:v') + 1]).toBe('65')
+		expect(arm[arm.indexOf('-pix_fmt') + 1]).toBe('yuv420p')
+
+		const intel = burnVideoOpts('darwin', 'x64')
+		expect(intel.slice(0, 2)).toEqual(['-c:v', 'h264_videotoolbox'])
+		expect(intel).not.toContain('-q:v')
+		expect(intel[intel.indexOf('-b:v') + 1]).toBe('8M')
+
+		for (const opts of [arm, intel]) expect(opts.join(' ')).not.toMatch(/libx264|-crf|-preset/)
 	})
 })

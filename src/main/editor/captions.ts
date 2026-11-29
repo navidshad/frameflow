@@ -75,11 +75,26 @@ export function cuesForDoc(doc: EditorDocument, frame: { width: number; height: 
  *   VideoToolbox, 25 Mb/s    5.8 s, 30 MB   (no faster than medium: the subtitle
  *                                            filter and the 4K decode set the
  *                                            pace, not the encoder)
- * So the hardware encoder is the wrong tool here, and `veryfast` halves the time
- * at the same size and quality class.
+ *
+ * macOS still uses VideoToolbox: the App Store edition's FFmpeg is LGPL and has
+ * no x264 at all (scripts/build-ffmpeg-lgpl.sh), and one encoder for both Mac
+ * editions keeps their exports identical. It costs no more than x264 medium did.
+ * `-q:v 65` is the constant-quality setting deliver.ts measured for HEVC; that
+ * mode exists only on Apple Silicon, so an Intel ffmpeg gets a bitrate instead
+ * (the 8 Mb/s the render's own h264_videotoolbox intermediates use).
+ * Elsewhere x264 `veryfast` halves the time of medium at the same size and
+ * quality class.
  */
-export const burnVideoOpts = (): string[] =>
-	['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p']
+export const burnVideoOpts = (platform: string = process.platform, arch: string = process.arch): string[] => {
+	if (platform === 'darwin') {
+		return [
+			'-c:v', 'h264_videotoolbox',
+			...(arch === 'arm64' ? ['-q:v', '65'] : ['-b:v', '8M']),
+			'-pix_fmt', 'yuv420p'
+		]
+	}
+	return ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p']
+}
 
 /**
  * Burn `cues` into `sourcePath`, returning the path of the captioned file.

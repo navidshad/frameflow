@@ -1,0 +1,49 @@
+{
+	"_comment": [
+		"The LGPL FFmpeg for the Mac App Store edition. Read scripts/fetch-ffmpeg.mjs first.",
+		"",
+		"Selected by FRAMEFLOW_FFMPEG_VARIANT=lgpl (or npm_config_frameflow_edition=mas) and",
+		"installed to vendor/ffmpeg-lgpl -- never over the GPL build in vendor/ffmpeg, which",
+		"the DMG keeps shipping. electron-builder's MAS config points extraResources there.",
+		"",
+		"Nobody publishes a checksummed LGPL macOS build (martin-riedl.de, evermeet.cx and",
+		"osxexperts.net each ship one GPL configuration with x264/x265), so this one is built",
+		"from the official tarballs by scripts/build-ffmpeg-lgpl.sh. Every source is pinned by",
+		"version AND sha256 in that script; ffmpegVersion here must match its FFMPEG_VERSION.",
+		"",
+		"The licence gate is the GPL one inverted: the configure line FFmpeg embeds in its own",
+		"binary must NOT contain --enable-gpl, --enable-nonfree or --enable-version3 (we ship",
+		"the LGPL-2.1 text, so v3 is out too), and the binary must report itself as",
+		"'LGPL version 2.1 or later'. The configure line is found by its --prefix=, which",
+		"every build here (and martin-riedl's and BtbN's) passes -- so a GPL binary swapped",
+		"in by mistake is reported as GPL rather than as 'not FFmpeg'."
+	],
+
+	"variant": "lgpl",
+	"ffmpegVersion": "9.0.1",
+	"license": "LGPL-2.1-or-later",
+	"licenseUrl": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt",
+	"sourceUrl": "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz",
+	"outDir": "vendor/ffmpeg-lgpl",
+
+	"configureNeedle": "--prefix=",
+	"requiredFlags": ["--enable-videotoolbox", "--enable-audiotoolbox", "--enable-libass", "--enable-libzimg"],
+	"requiredFlagsWhy": "the hardware encoders, caption burn-in or colour pipeline this app needs would be absent.",
+	"forbiddenFlags": ["--enable-gpl", "--enable-nonfree", "--enable-version3", "--enable-libx264", "--enable-libx265"],
+	"requiredStrings": ["LGPL version 2.1 or later"],
+
+	"targets": {
+		"darwin-arm64": {
+			"builder": "scripts/build-ffmpeg-lgpl.sh (official source tarballs)",
+			"builderUrl": "https://ffmpeg.org/download.html#releases",
+			"build": { "script": "scripts/build-ffmpeg-lgpl.sh", "arch": "arm64" },
+			"binaries": ["ffmpeg", "ffprobe"]
+		},
+		"darwin-x64": {
+			"builder": "scripts/build-ffmpeg-lgpl.sh (official source tarballs, cross-compiled)",
+			"builderUrl": "https://ffmpeg.org/download.html#releases",
+			"build": { "script": "scripts/build-ffmpeg-lgpl.sh", "arch": "x86_64" },
+			"binaries": ["ffmpeg", "ffprobe"]
+		}
+	}
+}
