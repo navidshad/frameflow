@@ -31,6 +31,6 @@ Key facts:
 
 ## Links
 
-- [Download the latest release](https://github.com/navidshad/frameflow/releases/latest)
+- [Download FrameFlow](https://frameflow.download/#download)
 - [Source code and documentation](https://github.com/navidshad/frameflow)
 - [License](https://github.com/navidshad/frameflow/blob/main/LICENSE)
