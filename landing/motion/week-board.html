@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Week board motion layer</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Outfit:wght@600..900&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden;background:transparent}</style>
+<script src="runtime.js"></script>
+</head>
+<body>
+<!-- Week board: ideas pop into a cloud, three are picked and fly to their days on a week rail,
+     while a ring counts the hour. Made to sit over footage: the top right stays clear for a face. -->
+<style>
+	html, body { margin: 0; background: transparent; }
+	svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+	text { font-family: Inter, sans-serif; }
+	.display { font-family: Outfit, Inter, sans-serif; }
+</style>
+<svg id="stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+	<defs>
+		<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#050816" stop-opacity="0"></stop>
+			<stop offset="0.45" stop-color="#050816" stop-opacity="0.74"></stop>
+			<stop offset="1" stop-color="#050816" stop-opacity="0.94"></stop>
+		</linearGradient>
+		<radialGradient id="haze" cx="0.5" cy="0.5" r="0.5">
+			<stop offset="0" stop-color="#050816" stop-opacity="0.7"></stop>
+			<stop offset="0.6" stop-color="#050816" stop-opacity="0.42"></stop>
+			<stop offset="1" stop-color="#050816" stop-opacity="0"></stop>
+		</radialGradient>
+		<linearGradient id="thumb0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"></stop><stop offset="1" stop-color="#6366F1"></stop></linearGradient>
+		<linearGradient id="thumb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB7185"></stop><stop offset="1" stop-color="#A855F7"></stop></linearGradient>
+		<linearGradient id="thumb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"></stop><stop offset="1" stop-color="#0EA5E9"></stop></linearGradient>
+	</defs>
+	<rect id="floorRect" x="0" y="600" width="1920" height="480" fill="url(#floor)"></rect>
+	<ellipse id="hazeEl" cx="490" cy="275" rx="720" ry="420" fill="url(#haze)"></ellipse>
+	<g id="cloud" data-ff-bounds></g>
+	<g id="band" data-ff-bounds></g>
+	<g id="fly"></g>
+</svg>
+<script>
+	const stage = document.getElementById('stage')
+	const cloud = document.getElementById('cloud')
+	const band = document.getElementById('band')
+	const fly = document.getElementById('fly')
+	const floorRect = document.getElementById('floorRect')
+	const hazeEl = document.getElementById('hazeEl')
+
+	const make = (tag, attrs, parent, text) => {
+		const node = document.createElementNS(stage.namespaceURI, tag)
+		for (const key in attrs) node.setAttribute(key, attrs[key])
+		if (text !== undefined) node.textContent = text
+		parent.appendChild(node)
+		return node
+	}
+	const span = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)))
+	// Half units: a position that lands between pixels anti-aliases differently from one draw to the next.
+	const half = (n) => Math.round(n * 2) / 2
+	const list = (text) => String(text).split(',').map((part) => part.trim()).filter(Boolean)
+	const bezier = (a, b, c, d, u) => {
+		const v = 1 - u
+		return a * v * v * v + 3 * b * v * v * u + 3 * c * v * u * u + d * u * u * u
+	}
+
+	// Where each idea sits in the cloud (left edge, top), by its place in the list.
+	const SPOTS = [
+		[300, 104], [528, 104], [668, 104],
+		[322, 196], [534, 196], [746, 196],
+		[84, 288], [324, 288], [636, 288],
+		[152, 380], [378, 380], [632, 380]
+	]
+	const DOTS = ['#60A5FA', '#A78BFA', '#34D399', '#F472B6']
+	const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+	const SLOTS = [0, 2, 4] // the days the three picks land on
+	const slotX = (i) => 470 + i * 215
+	const CHIP_H = 62
+	const RAIL_Y = 938
+	const CARD_W = 186
+	const CARD_H = 152
+	const CARD_TOP = 760
+
+	let built = null
+	let parts = null
+
+	function build(ideas, picks, accent) {
+		cloud.textContent = ''
+		band.textContent = ''
+		fly.textContent = ''
+		const chips = ideas.slice(0, SPOTS.length).map((label, k) => {
+			const [x, y] = SPOTS[k]
+			const w = Math.round(68 + label.length * 15.2)
+			return { label, k, x, y, w, cx: x + w / 2, cy: y + CHIP_H / 2, pick: picks.indexOf(k) }
+		})
+
+		// Threads between neighbouring ideas: the cloud reads as one thing, not a list.
+		const threads = []
+		for (let k = 0; k + 1 < chips.length; k++) {
+			const a = chips[k], b = chips[k + 1]
+			threads.push({ k, node: make('path', { d: `M${a.cx} ${a.cy} L${b.cx} ${b.cy}`, pathLength: 1, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.24, 'stroke-width': 2 }, cloud) })
+		}
+		for (const [i, j] of [[0, 3], [1, 4], [2, 5], [3, 7], [4, 8], [6, 9], [7, 10], [8, 11]]) {
+			if (!chips[i] || !chips[j]) continue
+			const a = chips[i], b = chips[j]
+			threads.push({ k: Math.max(i, j) - 1, node: make('path', { d: `M${a.cx} ${a.cy} L${b.cx} ${b.cy}`, pathLength: 1, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.16, 'stroke-width': 2 }, cloud) })
+		}
+
+		// The count, top left.
+		const count = make('text', { x: 84, y: 208, class: 'display', 'font-size': 150, 'font-weight': 900, fill: '#ffffff' }, cloud)
+		const countLabel = make('text', { x: 90, y: 252, 'font-size': 30, 'font-weight': 700, fill: '#ffffff', 'fill-opacity': 0.72, 'letter-spacing': 5 }, cloud)
+		const countRule = make('rect', { x: 90, y: 268, width: 0, height: 6, rx: 3, fill: accent }, cloud)
+
+		for (const chip of chips) {
+			const g = make('g', {}, chip.pick >= 0 ? fly : cloud)
+			make('rect', { x: -chip.w / 2, y: -CHIP_H / 2, width: chip.w, height: CHIP_H, rx: CHIP_H / 2, fill: '#0B1028', 'fill-opacity': 0.86, stroke: '#ffffff', 'stroke-opacity': 0.26, 'stroke-width': 1.5 }, g)
+			chip.glow = make('rect', { x: -chip.w / 2, y: -CHIP_H / 2, width: chip.w, height: CHIP_H, rx: CHIP_H / 2, fill: accent, opacity: 0 }, g)
+			chip.dot = make('circle', { cx: -chip.w / 2 + 31, cy: 0, r: 11, fill: DOTS[chip.k % DOTS.length] }, g)
+			chip.text = make('text', { x: -chip.w / 2 + 54, y: 10, 'font-size': 28, 'font-weight': 600, fill: '#ffffff' }, g, chip.label)
+			chip.g = g
+		}
+
+		// The week: a rail, seven days, and an empty place above each.
+		const rail = make('path', { d: `M392 ${RAIL_Y} L1838 ${RAIL_Y}`, pathLength: 1, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.85, 'stroke-width': 4, 'stroke-linecap': 'round' }, band)
+		const heading = make('text', { x: 378, y: 728, 'font-size': 27, 'font-weight': 700, fill: '#ffffff', 'fill-opacity': 0.72, 'letter-spacing': 5 }, band, 'THIS WEEK')
+		const tally = make('text', { x: 572, y: 728, 'font-size': 27, 'font-weight': 700, fill: accent, 'letter-spacing': 5 }, band)
+		const days = DAYS.map((name, i) => {
+			const x = slotX(i)
+			const g = make('g', {}, band)
+			const ghost = make('rect', { x: x - CARD_W / 2, y: CARD_TOP, width: CARD_W, height: CARD_H, rx: 18, fill: '#ffffff', 'fill-opacity': 0.05, stroke: '#ffffff', 'stroke-opacity': 0.3, 'stroke-width': 2, 'stroke-dasharray': '9 9' }, g)
+			const tick = make('circle', { cx: x, cy: RAIL_Y, r: 9, fill: '#050816', stroke: '#ffffff', 'stroke-width': 4 }, g)
+			const label = make('text', { x, y: RAIL_Y + 52, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 700, fill: '#ffffff', 'fill-opacity': i > 4 ? 0.45 : 0.9, 'letter-spacing': 4 }, g, name)
+			return { x, g, ghost, tick, label }
+		})
+
+		// The hour, bottom left.
+		const ringG = make('g', {}, band)
+		make('circle', { cx: 215, cy: 858, r: 104, fill: '#050816', 'fill-opacity': 0.5, stroke: '#ffffff', 'stroke-opacity': 0.2, 'stroke-width': 16 }, ringG)
+		const arc = make('circle', { cx: 215, cy: 858, r: 104, pathLength: 1, fill: 'none', stroke: accent, 'stroke-width': 16, 'stroke-linecap': 'round', transform: 'rotate(-90 215 858)' }, ringG)
+		const minutes = make('text', { x: 215, y: 878, 'text-anchor': 'middle', class: 'display', 'font-size': 84, 'font-weight': 800, fill: '#ffffff' }, ringG)
+		make('text', { x: 215, y: 916, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: '#ffffff', 'fill-opacity': 0.7, 'letter-spacing': 4 }, ringG, 'MIN')
+		const done = make('g', {}, ringG)
+		make('circle', { cx: 0, cy: 0, r: 30, fill: '#34D399', stroke: '#050816', 'stroke-width': 5 }, done)
+		make('path', { d: 'M-13 1 L-4 10 L13 -9', fill: 'none', stroke: '#052e1b', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, done)
+
+		// The three picks: a trail, the travelling chip (made above), and the card it becomes.
+		const flights = chips.filter((c) => c.pick >= 0).sort((a, b) => a.pick - b.pick).map((chip, j) => {
+			const ex = slotX(SLOTS[j]), ey = CARD_TOP + CARD_H / 2
+			const p = [chip.cx, chip.cy, chip.cx - 44, chip.cy + 330, ex - 270, ey - 6, ex, ey]
+			const trail = make('path', { d: `M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}`, pathLength: 1, fill: 'none', stroke: accent, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': '0.2 2', opacity: 0 }, band)
+			const sparks = [[-1, -1], [1, -0.7], [0.2, 1.1]].map(([sx, sy]) => {
+				const s = make('path', { d: 'M0 -13 L3.5 -3.5 L13 0 L3.5 3.5 L0 13 L-3.5 3.5 L-13 0 L-3.5 -3.5 Z', fill: '#ffffff', opacity: 0 }, fly)
+				return { node: s, x: chip.cx + sx * (chip.w / 2 + 14), y: chip.cy + sy * 44 }
+			})
+			const card = make('g', {}, band)
+			make('rect', { x: -CARD_W / 2, y: -CARD_H / 2, width: CARD_W, height: CARD_H, rx: 18, fill: '#ffffff' }, card)
+			make('rect', { x: -CARD_W / 2 + 10, y: -CARD_H / 2 + 10, width: CARD_W - 20, height: 90, rx: 11, fill: `url(#thumb${j % 3})` }, card)
+			make('circle', { cx: 0, cy: -CARD_H / 2 + 55, r: 23, fill: '#ffffff', 'fill-opacity': 0.94 }, card)
+			make('path', { d: `M-7 ${-CARD_H / 2 + 43} L13 ${-CARD_H / 2 + 55} L-7 ${-CARD_H / 2 + 67} Z`, fill: accent }, card)
+			make('rect', { x: CARD_W / 2 - 68, y: -CARD_H / 2 + 72, width: 50, height: 21, rx: 6, fill: '#050816', 'fill-opacity': 0.72 }, card)
+			make('text', { x: CARD_W / 2 - 43, y: -CARD_H / 2 + 88, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#ffffff' }, card, ['8:24', '6:10', '9:02'][j % 3])
+			make('text', { x: -CARD_W / 2 + 14, y: CARD_H / 2 - 19, 'font-size': 22, 'font-weight': 700, fill: '#0B1028' }, card, chip.label.length > 13 ? `${chip.label.slice(0, 12)}…` : chip.label)
+			return { chip, p, trail, sparks, card, ex, ey, day: days[SLOTS[j]] }
+		})
+
+		return { chips, threads, count, countLabel, countRule, rail, heading, tally, days, ringG, arc, minutes, done, flights }
+	}
+
+	frameflow.define({
+		duration: 7.85,
+		moments: [
+			{ name: 'in', duration: 0.9 },
+			{ name: 'ideas', duration: 2.3 },
+			{ name: 'pick', duration: 2.3 },
+			{ name: 'hold', duration: 1.75, flex: true },
+			{ name: 'out', duration: 0.6 }
+		],
+		settings: [
+			{ key: 'ideas', label: 'Ideas', type: 'text', default: 'Desk tour, Q&A, Top 5 gear, 3 lenses, Bloopers, Shorts, Budget rig, Day in the life, Collab, Edit tips, Setup fails, Lighting' },
+			{ key: 'picks', label: 'Picked (their numbers)', type: 'text', default: '1, 3, 10' },
+			{ key: 'minutes', label: 'Minutes', type: 'number', default: 60, min: 5, max: 180, step: 5, animate: true },
+			{ key: 'accent', label: 'Accent', type: 'color', default: '#F59E0B' }
+		],
+		seek(t, s) {
+			const ease = frameflow.ease
+			const ideas = list(s.ideas)
+			const picks = list(s.picks).map((n) => Math.round(Number(n)) - 1).filter((n) => n >= 0 && n < Math.min(ideas.length, SPOTS.length)).slice(0, 3)
+			const key = `${ideas.join('|')}#${picks.join(',')}#${s.accent}`
+			if (key !== built) {
+				built = key
+				parts = build(ideas, picks, s.accent)
+			}
+			const { chips, threads, count, countLabel, countRule, rail, heading, tally, days, ringG, arc, minutes, done, flights } = parts
+
+			const pIn = frameflow.progress('in', t)
+			const pIdeas = frameflow.progress('ideas', t)
+			const pPick = frameflow.progress('pick', t)
+			const leave = ease.in(frameflow.progress('out', t))
+			const stay = 1 - leave
+
+			// The ground the scene stands on: two soft shades, never a box.
+			floorRect.setAttribute('opacity', (ease.out(span(pIn, 0, 0.7)) * stay).toFixed(3))
+			hazeEl.setAttribute('opacity', (ease.out(span(pIn, 0.2, 1)) * stay).toFixed(3))
+			cloud.setAttribute('transform', `translate(0 ${half(-46 * leave)})`)
+			cloud.setAttribute('opacity', stay.toFixed(3))
+			fly.setAttribute('opacity', stay.toFixed(3))
+			band.setAttribute('transform', `translate(0 ${half(64 * leave)})`)
+			band.setAttribute('opacity', stay.toFixed(3))
+
+			// ===== The week arrives =====
+			rail.setAttribute('stroke-dasharray', `${ease.inOut(span(pIn, 0.05, 0.85)).toFixed(4)} 2`)
+			heading.setAttribute('opacity', ease.out(span(pIn, 0.3, 0.8)).toFixed(3))
+			days.forEach((day, i) => {
+				const u = span(pIn, 0.18 + i * 0.085, 0.5 + i * 0.085)
+				const pop = ease.back(u)
+				day.tick.setAttribute('r', (9 * pop).toFixed(2))
+				day.label.setAttribute('opacity', ease.out(u).toFixed(3))
+				day.label.setAttribute('y', half(RAIL_Y + 52 + 14 * (1 - ease.out(u))))
+				day.ghost.setAttribute('opacity', ease.out(span(pIn, 0.3 + i * 0.085, 0.75 + i * 0.085)).toFixed(3))
+			})
+			const ringIn = ease.back(span(pIn, 0.15, 0.75))
+			ringG.setAttribute('transform', `translate(215 858) scale(${ringIn.toFixed(3)}) translate(-215 -858)`)
+			ringG.setAttribute('opacity', span(pIn, 0.15, 0.4).toFixed(3))
+
+			// ===== Ideas pop in, one after another =====
+			let shown = 0
+			chips.forEach((chip) => {
+				const u = span(pIdeas, chip.k * 0.066, chip.k * 0.066 + 0.2)
+				if (u > 0.35) shown++
+				chip.u = u
+			})
+			threads.forEach((thread) => {
+				const u = ease.out(span(pIdeas, thread.k * 0.066 + 0.16, thread.k * 0.066 + 0.4))
+				thread.node.setAttribute('stroke-dasharray', `${u.toFixed(4)} 2`)
+				thread.node.setAttribute('opacity', (1 - 0.72 * ease.inOut(span(pPick, 0, 0.22))).toFixed(3))
+			})
+
+			// ===== Three are picked =====
+			const dim = ease.inOut(span(pPick, 0, 0.22))
+			const glow = ease.out(span(pPick, 0.04, 0.24))
+			chips.forEach((chip) => {
+				const pop = ease.back(chip.u)
+				if (chip.pick < 0) {
+					const scale = pop * (1 - 0.08 * dim)
+					chip.g.setAttribute('transform', `translate(${chip.cx} ${chip.cy}) scale(${scale.toFixed(3)})`)
+					chip.g.setAttribute('opacity', (Math.min(1, chip.u * 3) * (1 - 0.7 * dim)).toFixed(3))
+				}
+			})
+			flights.forEach((flight, j) => {
+				const { chip, p } = flight
+				const start = 0.27 + j * 0.115
+				const go = ease.inOut(span(pPick, start, start + 0.42))
+				const x = bezier(p[0], p[2], p[4], p[6], go)
+				const y = bezier(p[1], p[3], p[5], p[7], go)
+				const bump = Math.sin(Math.PI * glow) * 0.13
+				const scale = ease.back(chip.u) * (1 + bump) * (1 - 0.5 * go)
+				chip.g.setAttribute('transform', `translate(${half(x)} ${half(y)}) scale(${scale.toFixed(3)})`)
+				chip.g.setAttribute('opacity', (Math.min(1, chip.u * 3) * (1 - span(go, 0.86, 1))).toFixed(3))
+				chip.glow.setAttribute('opacity', glow.toFixed(3))
+				chip.text.setAttribute('fill', glow > 0.5 ? '#1F1300' : '#ffffff')
+				chip.dot.setAttribute('fill', glow > 0.5 ? '#1F1300' : DOTS[chip.k % DOTS.length])
+
+				// The comet tail behind the travelling chip.
+				flight.trail.setAttribute('stroke-dashoffset', (0.2 - go * 1.2).toFixed(4))
+				flight.trail.setAttribute('opacity', (Math.sin(Math.PI * go) * 0.9).toFixed(3))
+
+				flight.sparks.forEach((spark, n) => {
+					const u = span(pPick, 0.05 + n * 0.035, 0.3 + n * 0.035)
+					const size = Math.sin(Math.PI * u) * (1 + n * 0.25)
+					spark.node.setAttribute('transform', `translate(${spark.x} ${spark.y}) rotate(${(u * 90).toFixed(1)}) scale(${size.toFixed(3)})`)
+					spark.node.setAttribute('opacity', (Math.sin(Math.PI * u)).toFixed(3))
+				})
+
+				// The card it turns into, with a small settle after the stop.
+				const land = span(pPick, start + 0.36, start + 0.58)
+				const settle = ease.back(land)
+				const bob = land >= 1 ? Math.round(3 * Math.sin(t * 1.9 + j * 1.4)) : 0
+				flight.card.setAttribute('transform', `translate(${flight.ex} ${flight.ey + bob}) scale(${settle.toFixed(3)})`)
+				flight.card.setAttribute('opacity', Math.min(1, land * 4).toFixed(3))
+				flight.day.ghost.setAttribute('stroke-opacity', (0.3 * (1 - land)).toFixed(3))
+				flight.day.tick.setAttribute('fill', land > 0.5 ? s.accent : '#050816')
+			})
+
+			// ===== The count and the hour =====
+			const kept = Math.round(shown - (shown - flights.length) * ease.inOut(span(pPick, 0.06, 0.34)))
+			count.textContent = String(kept)
+			countLabel.textContent = pPick > 0.3 ? (flights.length === 1 ? 'PICK' : 'PICKS') : (shown === 1 ? 'IDEA' : 'IDEAS')
+			count.setAttribute('opacity', span(pIdeas, 0, 0.08).toFixed(3))
+			countLabel.setAttribute('opacity', (0.72 * span(pIdeas, 0.02, 0.12)).toFixed(3))
+			countRule.setAttribute('width', half(150 * ease.out(span(pIdeas, 0.04, 0.4))))
+
+			const ran = (pIdeas * 2.3 + pPick * 2.3) / 4.6
+			const total = Number(s.minutes) || 60
+			arc.setAttribute('stroke-dasharray', `${Math.max(0.0001, ran).toFixed(4)} 2`)
+			minutes.textContent = String(Math.round(total * ran))
+			const check = ease.back(span(pPick, 0.9, 1))
+			done.setAttribute('transform', `translate(292 780) scale(${check.toFixed(3)})`)
+			done.setAttribute('opacity', Math.min(1, span(pPick, 0.9, 1) * 3).toFixed(3))
+			tally.textContent = `· ${flights.length} VIDEO${flights.length === 1 ? '' : 'S'}`
+			tally.setAttribute('opacity', ease.out(span(pPick, 0.82, 1)).toFixed(3))
+		}
+	})
+</script>
+</body>
+</html>

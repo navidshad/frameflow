@@ -94,7 +94,8 @@ export async function createMediaAsset(
 			if (options.move) {
 				fs.renameSync(options.sourcePath, originalPath)
 			} else {
-				fs.copyFileSync(options.sourcePath, originalPath)
+				// A clone where the file system can (APFS): instant and takes no extra space.
+				fs.copyFileSync(options.sourcePath, originalPath, fs.constants.COPYFILE_FICLONE)
 			}
 		}
 	}

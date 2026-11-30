@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { escapeFilterPath, parsePack, starterManifest, STARTER_LOOKS, toCube } from './packs'
-import { effectDef } from './effects'
+import { effectChain, effectDef } from './effects'
 
 const resolve = (name: string) => (name.endsWith('.cube') ? `/packs/demo/${name}` : null)
 
@@ -23,7 +23,7 @@ describe('parsePack', () => {
 			manifest([{ kind: 'demo-punch', label: 'Punch', base: 'contrast', params: { amount: 1.6 } }]),
 			resolve
 		)
-		expect(effects[0].build({})).toBe('eq=contrast=1.6')
+		expect(effects[0].build({})).toBe(effectChain([{ id: 'x', kind: 'contrast', params: { amount: 1.6 } }], 'video')[0])
 		// The preset is fixed: it has no sliders of its own.
 		expect(effects[0].params).toEqual([])
 	})
@@ -34,7 +34,7 @@ describe('parsePack', () => {
 			manifest([{ kind: 'demo-wild', label: 'Wild', base: 'saturation', params: { amount: 999 } }]),
 			resolve
 		)
-		expect(effects[0].build({})).toBe('eq=saturation=3')
+		expect(effects[0].build({})).toBe(effectChain([{ id: 'x', kind: 'saturation', params: { amount: 3 } }], 'video')[0])
 	})
 
 	it('carries the base’s monitor approximation too', () => {

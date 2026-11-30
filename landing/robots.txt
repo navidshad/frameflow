@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /motion/
+
+Sitemap: https://frameflow.download/sitemap.xml

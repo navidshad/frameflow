@@ -1,0 +1,82 @@
+# The Mac App Store build. Self-contained: nothing is inherited from electron-builder.yml.
+#
+#   npm run build:mas      → dist/mas-arm64/FrameFlow.app and the .pkg to upload
+#
+# What differs from the website DMG, and why:
+# - Its own bundle id. `com.frameflow.app` belongs to another developer on the App
+#   Store, so the store build is `com.codebridger.frameflow` (team LT2PL7NDY6). The
+#   two can be installed side by side: each gets its own sandbox container.
+# - App Sandbox instead of the hardened runtime (build/entitlements.mas*.plist).
+# - An LGPL FFmpeg. The DMG ships a GPL build with x264/x265; GPL terms conflict with
+#   App Store distribution, so this build copies vendor/ffmpeg-lgpl instead
+#   (FRAMEFLOW_FFMPEG_VARIANT=lgpl node scripts/fetch-ffmpeg.mjs).
+# - No yt-dlp. URL import is off in this edition (src/shared/edition.ts), and the
+#   binary would otherwise sit in the bundle unused.
+#
+# Standalone on purpose: no `extends: ./electron-builder.yml`. electron-builder
+# CONCATENATES list settings across `extends` instead of replacing them, so the base
+# file's `extraResources` (vendor/ffmpeg, the GPL build) was copied too, onto the same
+# Resources/ffmpeg path. The result was the LGPL binary's bytes followed by the tail of
+# the GPL one: codesign rejects it ("main executable failed strict validation") and it
+# would have shipped GPL bytes. Keep shared settings in sync with electron-builder.yml
+# by hand; scripts/check-mas-bundle.cjs (afterPack) fails the build if the bundled ffmpeg is not
+# byte-for-byte vendor/ffmpeg-lgpl.
+appId: com.codebridger.frameflow
+productName: FrameFlow
+
+directories:
+  output: dist
+  buildResources: build
+
+asarUnpack:
+  - '**/node_modules/onnxruntime-node/bin/**'
+
+files:
+  - '!vendor'
+  - '!node_modules/onnxruntime-node/bin/napi-v6/!(${platform})/**'
+  - '!node_modules/onnxruntime-node/bin/napi-v6/${platform}/!(${arch})/**'
+  - '!**/node_modules/ytdlp-nodejs/bin/**'
+
+extraResources:
+  - from: vendor/ffmpeg-lgpl
+    to: ffmpeg
+    filter:
+      - '**/*'
+      - '!.target'
+  - from: vendor/models
+    to: models
+    filter:
+      - '**/*'
+  # The Claude desktop extension's bridge (scripts/build-claude-extension.mjs), packed
+  # into a .mcpb per computer by src/main/claudeExtension.ts.
+  - from: out/claude-extension
+    to: claude-extension
+    filter:
+      - '**/*'
+
+# Info.plist comes from `mac:` even for the mas target: electron-builder's MacPackager
+# reads category, minimumSystemVersion and extendInfo from the mac block, and the mas
+# block only feeds signing. Set under mas: alone, these never reached the plist.
+mac:
+  category: public.app-category.video
+  minimumSystemVersion: 13.0.0
+  extendInfo:
+    ElectronTeamID: LT2PL7NDY6
+    # FrameFlow only uses HTTPS and the OS's own crypto: exempt from export filings.
+    ITSAppUsesNonExemptEncryption: false
+
+mas:
+  type: distribution
+  hardenedRuntime: false
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
+  # The "FrameFlow Mac App Store" profile from developer.apple.com, downloaded into
+  # build/. It is not a secret, but it expires yearly with the distribution cert.
+  provisioningProfile: build/embedded.provisionprofile
+
+# Runs after the app is assembled and before it is signed, so a wrong FFmpeg stops the
+# build before twenty minutes of codesigning.
+afterPack: scripts/check-mas-bundle.cjs
+
+# Nothing is published from a store build; uploads go through App Store Connect.
+publish: null

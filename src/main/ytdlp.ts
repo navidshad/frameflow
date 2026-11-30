@@ -6,6 +6,8 @@ import { getFFmpegBinaryPath } from './ffmpeg'
 import { dependencyManager } from './dependencies/manager'
 import { updateYtDlpForFailure } from './dependencies/ytdlp-updater'
 import { isMissingYtDlpError, isStaleYtDlpError } from './dependencies/ytdlp-version'
+import { URL_IMPORT_UNAVAILABLE } from '@shared/edition'
+import { features } from './edition'
 
 /** Self-heal progress markers surfaced to the UI during auto-recovery. */
 export type YtDlpRecoveryPhase = 'updating-ytdlp' | 'retrying'
@@ -115,6 +117,7 @@ export async function getVideoFormats(
 	url: string,
 	onRecoveryPhase?: (phase: YtDlpRecoveryPhase) => void
 ): Promise<string[]> {
+	if (!features.urlImport) throw new Error(URL_IMPORT_UNAVAILABLE)
 	try {
 		return await withYtDlpSelfHeal(async (ytdlp) => {
 			const info = await ytdlp.getInfoAsync(url)
@@ -155,6 +158,7 @@ export async function downloadVideo(
 	onProgress?: (percent: number) => void,
 	onRecoveryPhase?: (phase: YtDlpRecoveryPhase) => void
 ): Promise<{ path: string; name: string }> {
+	if (!features.urlImport) throw new Error(URL_IMPORT_UNAVAILABLE)
 	try {
 		return await withYtDlpSelfHeal(
 			(ytdlp) => runDownload(ytdlp, url, tempFolder, resolution, onProgress),

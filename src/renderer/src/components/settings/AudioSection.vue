@@ -11,14 +11,7 @@
 						{{ p.connected ? 'Connected' : 'Not connected' }}
 					</span>
 				</template>
-				<label for="el-key" class="lbl block">API key</label>
-				<input id="el-key" v-model="elevenLabsKey" type="password" class="field font-mono" autocomplete="off" spellcheck="false"
-					:placeholder="p.keySaved ? 'A key is saved. Paste a new one to replace it.' : 'Paste your ElevenLabs key'"
-					@keydown.enter="saveKey" />
-				<div class="mt-1.5 flex gap-4">
-					<button class="btn-text btn-text-primary !px-0" :disabled="!elevenLabsKey.trim() || savingKey" @click="saveKey">Save</button>
-					<button v-if="p.keySaved" class="btn-text !px-0" :disabled="savingKey" @click="removeKey">Remove</button>
-				</div>
+				<ElevenLabsKeyField />
 				<!-- What the account has left, and the models ElevenLabs lists today -->
 				<div v-if="p.connected" class="mt-3 space-y-1 text-[11px] text-zinc-500 dark:text-zinc-400" data-testid="elevenlabs-account">
 					<p v-if="account">
@@ -137,6 +130,7 @@ import { creditsLeft, DEFAULT_SPEND_POLICY } from '@shared/audioProviders'
 import { findModel, usableModels } from '@shared/audioModels'
 import type { NoteSource } from '@shared/audioNotes'
 import type { AudioCapability, ProviderId } from '@shared/audioProviders'
+import ElevenLabsKeyField from './ElevenLabsKeyField.vue'
 import SectionHeader from './SectionHeader.vue'
 import SettingsGroup from './SettingsGroup.vue'
 import SettingsRow from './SettingsRow.vue'
@@ -144,8 +138,6 @@ import { useAudioStore } from '../../stores/audioStore'
 
 const TAG = 'text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded whitespace-nowrap'
 const audio = useAudioStore()
-const elevenLabsKey = ref('')
-const savingKey = ref(false)
 
 onMounted(() => { void audio.load(); void audio.loadNotes() })
 
@@ -179,20 +171,4 @@ const refreshModels = async () => {
 	try { await audio.loadCatalog('elevenlabs', true) } finally { refreshing.value = false }
 }
 
-async function saveKey() {
-	const key = elevenLabsKey.value.trim()
-	if (!key || savingKey.value) return
-	savingKey.value = true
-	try {
-		await audio.saveElevenLabsKey(key)
-		elevenLabsKey.value = ''
-	} finally {
-		savingKey.value = false
-	}
-}
-
-async function removeKey() {
-	savingKey.value = true
-	try { await audio.saveElevenLabsKey('') } finally { savingKey.value = false }
-}
 </script>

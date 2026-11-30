@@ -56,16 +56,23 @@ describe('audio repair', () => {
 
 describe('build', () => {
 	it('writes the filter the parameter asks for', () => {
-		expect(effectChain(applied('saturation', { amount: 0 }), 'video')).toEqual(['eq=saturation=0'])
-		expect(effectChain(applied('contrast', { amount: 1.4 }), 'video')).toEqual(['eq=contrast=1.4'])
-		expect(effectChain(applied('exposure', { amount: -0.25 }), 'video')).toEqual(['eq=brightness=-0.25'])
+		// The Adjust effects are eq's arithmetic as lutyuv (eq is GPL-only); eqParity.test.ts holds them to eq.
+		expect(effectChain(applied('saturation', { amount: 0 }), 'video')).toEqual([
+			"lutyuv=y=val:u='clip(floor(val*0)+(127)*(maxval/240),0,256*(maxval/240)-1)':v='clip(floor(val*0)+(127)*(maxval/240),0,256*(maxval/240)-1)'"
+		])
+		expect(effectChain(applied('contrast', { amount: 1.4 }), 'video')).toEqual([
+			"lutyuv=y='clip(floor(val*1.39990234375)+(-52)*(maxval/235),0,256*(maxval/235)-1)':u=val:v=val"
+		])
+		expect(effectChain(applied('exposure', { amount: -0.25 }), 'video')).toEqual([
+			"lutyuv=y='clip(floor(val*1)+(-65)*(maxval/235),0,256*(maxval/235)-1)':u=val:v=val"
+		])
 		expect(effectChain(applied('hue', { degrees: 90 }), 'video')).toEqual(['hue=h=90'])
 		expect(effectChain(applied('blur', { radius: 4 }), 'video')).toEqual(['gblur=sigma=4'])
 	})
 
 	it('clamps a parameter that is out of range rather than emitting nonsense', () => {
-		expect(effectChain(applied('saturation', { amount: 99 }), 'video')).toEqual(['eq=saturation=3'])
-		expect(effectChain(applied('saturation', { amount: -99 }), 'video')).toEqual(['eq=saturation=0'])
+		expect(effectChain(applied('saturation', { amount: 99 }), 'video')[0]).toContain('floor(val*3)')
+		expect(effectChain(applied('saturation', { amount: -99 }), 'video')[0]).toContain('floor(val*0)')
 	})
 
 	it('falls back to the identity value for a missing or unreadable parameter', () => {
@@ -87,7 +94,7 @@ describe('build', () => {
 		expect(effectChain([
 			{ id: 'a', kind: 'from-some-pack' },
 			{ id: 'b', kind: 'saturation', params: { amount: 2 } }
-		], 'video')).toEqual(['eq=saturation=2'])
+		], 'video')).toEqual([effectChain(applied('saturation', { amount: 2 }), 'video')[0]])
 	})
 
 	it('keeps the two streams apart', () => {
@@ -150,7 +157,7 @@ describe('a switched-off effect', () => {
 	]
 
 	it('is skipped by the export and by the monitor alike', () => {
-		expect(effectChain(list, 'video')).toEqual(['eq=contrast=1.24', 'hue=h=-10'])
+		expect(effectChain(list, 'video')).toEqual([effectChain(applied('contrast', { amount: 1.24 }), 'video')[0], 'hue=h=-10'])
 		const css = effectCss(list)
 		expect(css).toBe('contrast(1.24) hue-rotate(-10deg)')
 		expect(css).not.toContain('svg') // no warmth matrix

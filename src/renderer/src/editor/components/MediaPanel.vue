@@ -17,7 +17,7 @@
 						<span class="iconify tabler--folder-plus w-4 h-4"></span>
 					</button>
 				</SlimTooltip>
-				<SlimTooltip text="Import from URL" placement="bottom">
+				<SlimTooltip v-if="features.urlImport" text="Import from URL" placement="bottom">
 					<button
 						class="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-500 hover:text-primary hover:bg-primary/10 transition active:scale-95"
 						@click="showImportModal = true">
@@ -55,7 +55,7 @@
 						@click="editorStore.addLocalMedia({ folders: true })">
 						Add a folder
 					</button>
-					<button
+					<button v-if="features.urlImport"
 						class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:border-primary/40 hover:text-primary transition active:scale-95"
 						@click="showImportModal = true">
 						Import from URL
@@ -112,6 +112,9 @@ import BulkImportCard from './BulkImportCard.vue'
 import CameraGroups from './CameraGroups.vue'
 import ClipTray from './ClipTray.vue'
 import ImportMediaModal from './ImportMediaModal.vue'
+import { useEdition } from '../../composables/useEdition'
+
+const { features } = useEdition()
 
 defineProps<{ collapsed?: boolean }>()
 defineEmits<{ (e: 'update:collapsed', value: boolean): void }>()

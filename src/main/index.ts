@@ -26,6 +26,9 @@ import { checkFFmpegAvailability, getVideoMetadata, detectSilence } from './ffmp
 import { checkYtDlpAvailability, downloadVideo, getVideoFormats } from './ytdlp'
 import { dependencyManager } from './dependencies/manager'
 import { checkYtDlpFreshness } from './dependencies/ytdlp-updater'
+import { features } from './edition'
+import { openPanel, restoreAccess } from './access'
+import { initAuthIpc } from './auth'
 import * as editorAssets from './editor/assets'
 import { importMediaFromFile, importMediaFromUrl } from './editor/importMedia'
 import { expandMediaPaths } from './editor/expandMedia'
@@ -132,6 +135,9 @@ app.whenReady().then(() => {
 
 	// Initialize managers that depend on app paths
 	settingsManager.init()
+	// App Store build: reopen the folders and files the user handed over before, so
+	// projects that live (or reference media) outside the container can be read.
+	restoreAccess()
 	threadManager.init()
 
 	backgroundTaskManager.init()
@@ -153,6 +159,7 @@ app.whenReady().then(() => {
 
 	// MCP agent access: off unless the user turned it on in Settings.
 	initAgentAccess()
+	initAuthIpc()
 	initMotionIpc()
 	initEngines()
 
@@ -160,12 +167,14 @@ app.whenReady().then(() => {
 
 	// Proactive weekly yt-dlp freshness check (throttled to ~7 days inside via
 	// a marker file). Fire-and-forget: must never block or crash startup.
-	checkYtDlpFreshness().catch((error) => {
-		console.warn('[main] yt-dlp freshness check failed:', error)
-	})
+	if (features.ytdlpUpdates) {
+		checkYtDlpFreshness().catch((error) => {
+			console.warn('[main] yt-dlp freshness check failed:', error)
+		})
+	}
 
 	ipcMain.handle('select-video', async () => {
-		const result = await dialog.showOpenDialog({
+		const result = await openPanel({
 			defaultPath: lastBrowsedDir,
 			properties: ['openFile'],
 			filters: [
@@ -187,7 +196,7 @@ app.whenReady().then(() => {
 	})
 
 	ipcMain.handle('show-open-dialog', async (_event, options) => {
-		const result = await dialog.showOpenDialog({ defaultPath: lastBrowsedDir, ...options })
+		const result = await openPanel({ defaultPath: lastBrowsedDir, ...options })
 		if (!result.canceled) rememberBrowsedDir(result.filePaths[0])
 		return result
 	})
@@ -199,7 +208,7 @@ app.whenReady().then(() => {
 		])
 		return {
 			ffmpegAvailable,
-			ytDlpAvailable,
+			ytDlpAvailable: features.urlImport && ytDlpAvailable,
 			ytDlpStatus: dependencyManager.getStatus('yt-dlp'),
 			isTempDirUnsafe: settingsManager.isTempDirUnsafe()
 		}
@@ -340,7 +349,7 @@ app.whenReady().then(() => {
 	ipcMain.handle('setup-check-folder', (_event, path: string) => checkProjectsFolder(String(path || '')))
 
 	ipcMain.handle('setup-pick-folder', async () => {
-		const result = await dialog.showOpenDialog({
+		const result = await openPanel({
 			defaultPath: app.getPath('home'),
 			properties: ['openDirectory', 'createDirectory']
 		})
@@ -382,7 +391,7 @@ app.whenReady().then(() => {
 		// Opening at the CURRENT store is what the nesting rule below assumes: the
 		// user is expected to be able to pick the store itself. Since Electron 43
 		// an absent defaultPath means Downloads, where that choice is impossible.
-		const result = await dialog.showOpenDialog({
+		const result = await openPanel({
 			defaultPath: settingsManager.getTempDir(),
 			properties: ['openDirectory', 'createDirectory']
 		})
@@ -595,7 +604,7 @@ app.whenReady().then(() => {
 		const properties: Electron.OpenDialogOptions['properties'] = folders
 			? ['openDirectory', 'multiSelections']
 			: process.platform === 'darwin' ? ['openFile', 'openDirectory', 'multiSelections'] : ['openFile', 'multiSelections']
-		const result = await dialog.showOpenDialog({
+		const result = await openPanel({
 			defaultPath: lastBrowsedDir,
 			title: folders ? 'Add a folder of media' : 'Add media',
 			properties,
