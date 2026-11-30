@@ -44,14 +44,14 @@ const lowerThird = (over: Partial<TimelineItem> = {}): TimelineItem => ({
 })
 
 /** Run jobs through the real Electron capture. */
-async function renderInElectron(jobs: MotionJob[]): Promise<{ timings: number[] }> {
+async function renderInElectron(jobs: MotionJob[], flags: string[] = []): Promise<{ timings: number[] }> {
 	const jobsFile = join(dir, `jobs-${Date.now()}-${Math.random().toString(36).slice(2)}.json`)
 	writeFileSync(jobsFile, JSON.stringify(jobs))
 	const electron = createRequire(import.meta.url)('electron') as string
 	const env = { ...process.env }
 	delete env.ELECTRON_RUN_AS_NODE
 	return await new Promise((resolvePromise, reject) => {
-		const child = spawn(electron, [harness, jobsFile], { env })
+		const child = spawn(electron, [harness, ...flags, jobsFile], { env })
 		let out = ''
 		let err = ''
 		child.stdout.on('data', (d) => { out += d })
@@ -204,6 +204,27 @@ describe.skipIf(!canOpenWindows)('motion layers, rendered for real', () => {
 	it('renders identically twice — same pixels, frame for frame', async () => {
 		expect(await frameHashes(second)).toEqual(await frameHashes(first))
 	})
+
+	it('never writes the frame before the one it asked for, when that is what the capture returns', async () => {
+		const late = join(dir, 'lower-third-late.mov')
+		await renderInElectron([{ item: lowerThird(), frame, outputPath: late }], ['--stale-captures'])
+		expect(await frameHashes(late)).toEqual(await frameHashes(first))
+	}, 120_000)
+
+	it('does not let a page get around its CSP through the document that holds it', async () => {
+		const html = `<body><script>
+			frameflow.define({ settings: [], seek: function () {
+				var ran = false
+				try { ran = window.parent.eval('true') } catch (e) {}
+				if (ran) throw new Error('the page ran eval in its parent')
+			} })
+		</script></body>`
+		const definition = { settings: [] } as unknown as NonNullable<MotionSpec['definition']>
+		const item = lowerThird({ duration: 0.2, out: 0.2, motion: { html, definition, passed: { html, definition } } })
+		const outputPath = join(dir, 'csp.mov')
+		await renderInElectron([{ item, frame, outputPath }])
+		expect((await frameHashes(outputPath)).length).toBe(motionFrameCount(0.2, fps))
+	}, 60_000)
 })
 
 describe.skipIf(!canOpenWindows)('a motion layer through the export graph', () => {

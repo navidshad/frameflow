@@ -225,8 +225,18 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
 .site-foot .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; }
 .site-foot p { max-width: 70ch; }
 .site-foot p + p { margin-top: 8px; }
-.site-foot nav { display: flex; gap: 22px; align-items: flex-start; }
+.site-foot nav { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-start; }
 .site-foot a { color: var(--ink-2); }
+.cookie-settings { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+
+/* ---- the analytics question: both answers look the same on purpose ---- */
+.cookie-note { position: fixed; left: 16px; bottom: calc(var(--bar) + 16px); z-index: 45; width: min(400px, calc(100vw - 32px)); padding: 16px; background: #18181b; border: 1px solid var(--hair-strong); border-radius: 8px; font-size: 15px; line-height: 1.5; }
+.cookie-note p { margin: 0; color: var(--ink); }
+.cookie-note:focus { outline: none; }
+.cookie-note div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.cookie-note button { height: 44px; border: 1px solid var(--ink-3); border-radius: 6px; background: transparent; color: var(--ink); font: 700 15px/1 var(--body); cursor: pointer; }
+.cookie-note button:hover { background: rgba(255, 255, 255, .08); }
+.doc .cookie-note { bottom: 16px; }
 
 /* ---- the page timeline: every section is a clip, scrolling moves the playhead ---- */
 .scrub { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--bar); display: flex; background: var(--ground); border-top: 1px solid var(--hair-strong); }

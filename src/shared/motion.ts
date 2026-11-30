@@ -690,7 +690,7 @@ export function motionFramePlan(
 // ===== Rendering identity =====
 
 /** Bumped whenever the capture or encode changes what a cached file contains. */
-export const MOTION_PIPELINE_VERSION = 1
+export const MOTION_PIPELINE_VERSION = 2
 
 /**
  * Everything that changes the rendered clip, as one string — derived, not
@@ -776,8 +776,9 @@ export const MOTION_CSP =
  * disagree, which is the one thing this layer exists to prevent.
  *
  * `__seek` resolves after two animation frames — the first runs style and
- * layout, the second guarantees the frame carrying them was produced — and only
- * then may the export capture.
+ * layout, the second starts after it. That does NOT mean the picture can be
+ * captured yet: it may still be on its way to the compositor, so the export
+ * also checks which seek each capture shows (main/motion/capture.ts).
  */
 const RUNTIME = `(function () {
 'use strict';
