@@ -1,5 +1,5 @@
 import { BrowserWindow, session, type Session } from 'electron'
-import type { MotionFrameState } from '@shared/motion'
+import { MOTION_CSP, type MotionFrameState } from '@shared/motion'
 import { type CaptureLayout, captureLayout, contentPixels, nextStamp, readStamp, stampCode, STAMP_BITS, STAMP_CELL } from './stamp'
 
 /**
@@ -73,11 +73,13 @@ export interface MotionCapture {
  * The document around the page: the page's frame, and the strip under it.
  * Deliberately not `sandbox`ed — that can move the frame to its own process and
  * compositor, and then the strip would prove nothing. The window itself is the
- * sandbox (see Lockdown), and the page could reach nothing here but its stamp.
+ * sandbox (see Lockdown). That also puts the shell within the page's reach, so it
+ * carries the page's own CSP: without one, `parent.eval` runs what the page may not.
  */
 function shellHtml(width: number, height: number): string {
 	const { stampColumns, stampTop } = captureLayout({ width, height }, 1)
-	return '<!doctype html><meta charset="utf-8"><style>' +
+	return '<!doctype html><meta charset="utf-8">' +
+		`<meta http-equiv="Content-Security-Policy" content="${MOTION_CSP}"><style>` +
 		'html,body{margin:0;background:transparent;overflow:hidden}' +
 		`iframe{position:absolute;left:0;top:0;width:${width}px;height:${height}px;border:0}` +
 		`b{position:absolute;width:${STAMP_CELL}px;height:${STAMP_CELL}px}` +

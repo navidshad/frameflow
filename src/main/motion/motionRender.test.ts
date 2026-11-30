@@ -210,6 +210,21 @@ describe.skipIf(!canOpenWindows)('motion layers, rendered for real', () => {
 		await renderInElectron([{ item: lowerThird(), frame, outputPath: late }], ['--stale-captures'])
 		expect(await frameHashes(late)).toEqual(await frameHashes(first))
 	}, 120_000)
+
+	it('does not let a page get around its CSP through the document that holds it', async () => {
+		const html = `<body><script>
+			frameflow.define({ settings: [], seek: function () {
+				var ran = false
+				try { ran = window.parent.eval('true') } catch (e) {}
+				if (ran) throw new Error('the page ran eval in its parent')
+			} })
+		</script></body>`
+		const definition = { settings: [] } as unknown as NonNullable<MotionSpec['definition']>
+		const item = lowerThird({ duration: 0.2, out: 0.2, motion: { html, definition, passed: { html, definition } } })
+		const outputPath = join(dir, 'csp.mov')
+		await renderInElectron([{ item, frame, outputPath }])
+		expect((await frameHashes(outputPath)).length).toBe(motionFrameCount(0.2, fps))
+	}, 60_000)
 })
 
 describe.skipIf(!canOpenWindows)('a motion layer through the export graph', () => {
