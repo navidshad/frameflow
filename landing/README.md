@@ -23,6 +23,7 @@ and the motion layer are separate files, and browsers refuse to load those from 
 | `js/usecases.js` | One scene per use case. Each takes one part of the app, enlarges it, and is `build(root)` returning `render(p)`, with `p` from 0 to 1. |
 | `js/strip.js` | The "Whatever you film" clips: switches each one's edit on and off from the clip's own clock. |
 | `js/download.js` | Download buttons: picks the visitor's system, and moves the links to the newest GitHub release. The HTML links to `/download/mac`, `/download/windows`, `/download/linux` and `/download/deb`. Those are redirects in `firebase.json`, and they work without JavaScript. Keep these addresses: `llms.txt` and the structured data use them too. The plain local server does not run redirects. |
+| `js/analytics.js` | Google Analytics, with consent. It runs only on `frameflow.download`, and nothing loads until a visitor accepts. It also adds "Cookie settings" to the footer and sends `app_download` (`installer`, `placement`) for each download click. Add it to new public pages, but never to `auth.html`. If what it collects changes, update `privacy.html` too. |
 | `js/scroll.js` | Turns scrolling into `p`, runs the hero, and builds the page timeline. |
 | `motion/week-board.html` | The real motion layer from the demo project, unchanged. `motion/runtime.js` is a small stand-in for the app's motion runtime (`src/shared/motion.ts`). |
 | `img/icons.svg` | The Tabler icons the app uses, as one sprite. |
@@ -43,6 +44,14 @@ and the motion layer are separate files, and browsers refuse to load those from 
    at the top of `tools/make-media.sh` at other source videos and run it.
 3. **Fonts.** Outfit and Nunito load from Google Fonts. Self-host them if the site must not call Google.
 4. **Social card.** `img/social.png` is the README's card.
+5. **Analytics.** The Google Analytics property is **FrameFlow Website** (`G-XM2J6JD2FQ`), under
+   "Default Account for Firebase". It uses Google's website tag, not the Firebase Analytics SDK, so the
+   Firebase key does not need more permissions. `app_download` is the key event, with no money value.
+   `installer` and `placement` are custom dimensions. `privacy.html` depends on these settings: event
+   and user data kept for 2 months, "Reset on new user activity" off, and Google signals and
+   user-provided data off. If you change any of them, update the policy. Only visitors who accept are
+   counted, so the numbers are lower than the real totals. Direct visits to the `/download/*`
+   addresses are not counted.
 
 ## How a scene works
 
