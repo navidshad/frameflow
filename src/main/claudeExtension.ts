@@ -31,10 +31,10 @@ export function claudeManifest(options: { url: string; token: string; version: s
 			'Connects Claude to FrameFlow on this Mac. Claude can read the open project (media, transcripts, frames) and edit ' +
 			'its timeline; each change is a revision you can undo in FrameFlow. What Claude may do is set in FrameFlow, ' +
 			'Settings › Advanced › Agent access. FrameFlow has to be open, with AI apps turned on in Settings › AI.',
-		author: { name: 'CodeBridger Ltd', url: 'https://frameflow-prod.web.app' },
-		homepage: 'https://frameflow-prod.web.app',
-		support: 'https://frameflow-prod.web.app/support',
-		privacy_policies: ['https://frameflow-prod.web.app/privacy'],
+		author: { name: 'CodeBridger Ltd', url: 'https://frameflow.download' },
+		homepage: 'https://frameflow.download',
+		support: 'https://frameflow.download/support',
+		privacy_policies: ['https://frameflow.download/privacy'],
 		server: {
 			type: 'node',
 			entry_point: 'server/index.js',

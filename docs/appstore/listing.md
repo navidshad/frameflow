@@ -72,7 +72,7 @@ The shots come from the real app in App Store mode, on the README demo profile
 **Keywords** (100, no spaces after commas):
 `video editor,ai video,multicam,podcast,captions,transcript,motion graphics,youtube,thumbnail,cut`
 
-**URLs**
+**URLs** (as submitted with 1.1.25; use `https://frameflow.download` for the next version)
 - Support: `https://frameflow-prod.web.app/support`
 - Marketing: `https://frameflow-prod.web.app`
 - Privacy policy: `https://frameflow-prod.web.app/privacy`

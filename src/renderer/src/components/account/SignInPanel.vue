@@ -86,7 +86,7 @@
 	<p v-if="store.error" class="mt-3 text-[11px] leading-snug text-red-500" role="alert">{{ store.error }}</p>
 	<p class="mt-3.5 text-[10px] leading-snug text-zinc-500">
 		Your video stays on this Mac. We keep your email and when you signed in.
-		<a href="https://frameflow-prod.web.app/privacy" target="_blank" rel="noreferrer" class="underline decoration-dotted hover:text-zinc-300">Privacy Policy</a>
+		<a href="https://frameflow.download/privacy" target="_blank" rel="noreferrer" class="underline decoration-dotted hover:text-zinc-300">Privacy Policy</a>
 	</p>
 </template>
 

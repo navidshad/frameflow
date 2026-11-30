@@ -7,6 +7,7 @@ Key facts:
 - Platforms: macOS (Apple Silicon, signed and notarised .dmg), Windows x64 (.exe), Linux x64 (.AppImage, .deb).
 - Price: currently free for personal and other noncommercial use, with every current feature included (PolyForm Noncommercial License 1.0.0). Commercial use needs a separate license. It is source-available, not open source.
 - Needs: a Google Gemini API key (transcripts, scene descriptions, images). Optional: Claude Code on your own Claude plan to do the editing; an ElevenLabs key for generated voice, music and sound.
+- Account: opening and editing projects needs no account. Exporting needs a free FrameFlow account (Apple, Google or email).
 - Privacy: projects and media stay in a folder on your computer. AI features send only the sound or frames they need to the AI service you chose.
 
 ## What people use it for

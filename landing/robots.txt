@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /motion/
 
-Sitemap: https://frameflow-prod.web.app/sitemap.xml
+Sitemap: https://frameflow.download/sitemap.xml

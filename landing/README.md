@@ -28,10 +28,14 @@ and the motion layer are separate files, and browsers refuse to load those from 
 | `media/` | Short muted clips, posters, filmstrips and the cut-out person for the thumbnails. Built by `tools/make-media.sh` (the cutouts use `tools/cutout.swift`, macOS only). |
 | `robots.txt`, `sitemap.xml`, `llms.txt` | For search engines and answer engines. |
 
-## Before it goes live
+## Hosting and content notes
 
-1. **Domain.** `https://frameflow.example` is a placeholder in `index.html`, `robots.txt` and
-   `sitemap.xml`. Replace it everywhere (search for `frameflow.example`).
+1. **Domain.** The site is on Firebase Hosting (project `frameflow-prod`) at
+   `https://frameflow.download`; `www.` redirects there. DNS is at Cloudflare, with every record
+   set to **DNS only**: Firebase issues the certificate, and Cloudflare's proxy gets in its way.
+   Deploy from this folder with `firebase deploy --only hosting --project frameflow-prod`.
+   `https://frameflow-prod.web.app` serves the same site and must stay up: `/auth` there is where
+   released versions of the app send people to sign in (`SIGN_IN_PAGE` in `src/shared/firebaseConfig.ts`).
 2. **Footage.** The clips in `media/` are cut from free stock videos that are not in the repository:
    Pexels 8048249 (creator), 4611886 (cutaway), 8047354 (thumbnail), 8111840, 33996198, 8902154 and
    6274273 (the strip), and Mixkit 44029, 44046 and 44042 (the podcast). To change the cast, point the variables
