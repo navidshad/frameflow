@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { InferenceSession } from 'onnxruntime-node'
+import { features } from '../edition'
 
 /**
  * The vision models, found and loaded once.
@@ -14,7 +15,7 @@ import type { InferenceSession } from 'onnxruntime-node'
 export type ModelName = 'yunet' | 'sface' | 'vittrack'
 
 export function getModelsDir(): string {
-	const override = process.env.FRAMEFLOW_MODELS_DIR
+	const override = features.envOverrides ? process.env.FRAMEFLOW_MODELS_DIR : undefined
 	if (override && existsSync(override)) return override
 	if (process.resourcesPath) {
 		const packaged = join(process.resourcesPath, 'models')

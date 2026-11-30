@@ -1,8 +1,14 @@
 <template>
 	<AppDialog :model-value="modelValue" :title="title" size="md"
 		@update:model-value="onToggle">
+		<!-- ===== Signing in first (the export waits, with its choices kept) ===== -->
+		<template v-if="!state && signingIn">
+			<SignInPanel lede="Exporting needs a free FrameFlow account. Your export settings are kept: it starts as soon as you’re in."
+				action-suffix=" and export" @signed-in="onSignedIn" />
+		</template>
+
 		<!-- ===== Idle: options ===== -->
-		<template v-if="!state">
+		<template v-else-if="!state">
 			<span class="lbl block">Resolution</span>
 			<div role="radiogroup" aria-label="Resolution">
 				<OptionRow v-for="option in qualityOptions" :key="option.value" kind="radio" :checked="choice === option.value"
@@ -102,10 +108,12 @@
 
 		<template #footer>
 			<!-- Idle -->
-			<template v-if="!state">
+			<template v-if="!state && signingIn">
+				<button class="btn-text" @click="signingIn = false">Back</button>
+			</template>
+			<template v-else-if="!state">
 				<button class="btn-text" @click="close">Cancel</button>
-				<button class="btn-fill" :disabled="!store.canExport || !formats.length"
-					@click="store.startExportBatch(request.quality, formats, request.height)">Export</button>
+				<button class="btn-fill" :disabled="!store.canExport || !formats.length" @click="onExport">Export</button>
 			</template>
 			<!-- Rendering -->
 			<template v-else-if="store.isRendering">
@@ -134,6 +142,9 @@
 import { computed, ref, watch } from 'vue'
 import type { DeliveryFormat } from '@shared/types'
 import AppDialog from '../../components/AppDialog.vue'
+import SignInPanel from '../../components/account/SignInPanel.vue'
+import { useAccountStore } from '../../stores/accountStore'
+import { exportNeedsAccount } from '@shared/accountGate'
 import OptionRow from '../../components/OptionRow.vue'
 import { useEditorStore } from '../../stores/editorStore'
 import { fitFrameToHeight } from '@shared/framing'
@@ -163,6 +174,24 @@ const request = computed(() => ({
 // Kept for the notes below that only concern a render from the sources at full size.
 const quality = computed(() => (choice.value === 'original' ? 'original' : 'other'))
 const formats = ref<DeliveryFormat[]>(['h264'])
+
+// ===== Account: an export may ask for sign-in first (shared/accountGate) =====
+const account = useAccountStore()
+const signingIn = ref(false)
+const startNow = () => store.startExportBatch(request.value.quality, formats.value, request.value.height)
+async function onExport() {
+	await account.whenReady()
+	if (exportNeedsAccount({ quality: request.value.quality, origin: 'user' }, account.account)) {
+		signingIn.value = true
+		return
+	}
+	startNow()
+}
+/** The choices on screen are the ones the person made before signing in. */
+function onSignedIn() {
+	signingIn.value = false
+	startNow()
+}
 
 const toggleFormat = (value: DeliveryFormat) => {
 	formats.value = formats.value.includes(value)
@@ -219,6 +248,7 @@ const motionNote = computed(() => {
 })
 const isCanceled = computed(() => state.value?.error === 'aborted')
 const title = computed(() => {
+	if (!state.value && signingIn.value) return 'Sign in to export'
 	if (!state.value) return 'Export video'
 	if (store.isRendering) {
 		if (store.cancelling) return 'Stopping export…'
@@ -261,6 +291,7 @@ watch(qualityOptions, (list) => { if (!list.some((o) => o.value === choice.value
 const endedWithoutFile = () => !!state.value && !store.isRendering && state.value.phase !== 'done'
 const close = () => {
 	if (endedWithoutFile()) store.clearRenderState()
+	signingIn.value = false
 	emit('update:modelValue', false)
 }
 // The backdrop and the corner × reach this too, not just the Close button.

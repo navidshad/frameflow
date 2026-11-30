@@ -1,10 +1,17 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { ThreadType } from '@shared/types'
+import { resolveEdition } from '@shared/edition'
 
 const api = {
+	/** 'mas' in the Mac App Store build (or FRAMEFLOW_EDITION=mas), else 'direct'. See @shared/edition. */
+	edition: resolveEdition((process as { mas?: boolean }).mas, process.env),
 	/** The real path of a file dropped on the window. */
 	pathForFile: (file: File): string => webUtils.getPathForFile(file),
 	selectVideo: () => ipcRenderer.invoke('select-video'),
+	// FrameFlow account: Apple/Google sign-in in the browser, and the state main keeps for agents.
+	authBrowserSignIn: (provider: 'apple' | 'google') => ipcRenderer.invoke('auth-browser-sign-in', provider),
+	authBrowserCancel: () => ipcRenderer.invoke('auth-browser-cancel'),
+	setAccountState: (state: unknown) => ipcRenderer.send('auth-state', state),
 	fetchVideoFormats: (url: string) => ipcRenderer.invoke('fetch-video-formats', url),
 	downloadVideo: (url: string, resolution?: string) => ipcRenderer.invoke('download-video', url, resolution),
 	onDownloadProgress: (callback: (percent: number) => void) => {
@@ -243,6 +250,7 @@ const api = {
 	copyAgentToken: () => ipcRenderer.invoke('copy-agent-token'),
 	copyAgentSnippet: (kind: 'claude' | 'codex') => ipcRenderer.invoke('copy-agent-snippet', kind),
 	newAgentToken: () => ipcRenderer.invoke('new-agent-token'),
+	installClaudeExtension: () => ipcRenderer.invoke('install-claude-extension'),
 	disconnectAgentSession: (sessionId: string) => ipcRenderer.invoke('disconnect-agent-session', sessionId),
 	onAgentAccessState: (callback: (state: any) => void) => {
 		const listener = (_event: any, state: any) => callback(state)

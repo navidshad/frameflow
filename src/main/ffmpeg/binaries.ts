@@ -1,5 +1,6 @@
 import { existsSync } from 'fs'
 import { join, dirname } from 'path'
+import { features, isMas } from '../edition'
 
 /**
  * Resolves the vendored FFmpeg and FFprobe executables.
@@ -23,10 +24,13 @@ const EXE = process.platform === 'win32' ? '.exe' : ''
  * vitest both run from somewhere inside the repo, but not always the root.
  */
 function findVendorDir(from: string): string | null {
+	// A development run of the App Store edition (npm run dev:mas) uses the LGPL
+	// build the store ships, when it has been built, so what is tried is what ships.
+	const names = isMas() ? ['ffmpeg-lgpl', 'ffmpeg'] : ['ffmpeg']
 	let dir = from
 	for (let i = 0; i < 8; i++) {
-		const candidate = join(dir, 'vendor', 'ffmpeg')
-		if (existsSync(candidate)) return candidate
+		const candidate = names.map((n) => join(dir, 'vendor', n)).find((c) => existsSync(join(c, 'ffmpeg')) || existsSync(join(c, 'ffmpeg.exe')))
+		if (candidate) return candidate
 		const parent = dirname(dir)
 		if (parent === dir) break
 		dir = parent
@@ -42,7 +46,7 @@ function findVendorDir(from: string): string | null {
  * 3. vendor/ffmpeg somewhere above the cwd — dev and tests.
  */
 export function getFFmpegDir(): string {
-	const override = process.env.FRAMEFLOW_FFMPEG_DIR
+	const override = features.envOverrides ? process.env.FRAMEFLOW_FFMPEG_DIR : undefined
 	if (override && existsSync(override)) return override
 
 	if (process.resourcesPath) {

@@ -2,6 +2,7 @@ import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
 import * as fs from 'fs'
 import { downloadFileWithProgress } from './downloader'
+import { features } from '../edition'
 
 export type DependencyStatus = 'checking' | 'ready' | 'missing' | 'downloading' | 'error'
 
@@ -61,6 +62,8 @@ class DependencyManager {
   }
 
   installYtDlp(options?: { reason?: DependencyUpdateReason }): Promise<void> {
+    // App Review (2.5.2): the MAS build never downloads code it then runs.
+    if (!features.ytdlpUpdates) return Promise.reject(new Error('yt-dlp updates are off in this edition'))
     if (!this.ytDlpInstall) {
       this.ytDlpInstall = this.doInstallYtDlp(options?.reason ?? 'manual').finally(() => {
         this.ytDlpInstall = null

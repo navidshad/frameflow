@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Every Mac App Store app runs in the App Sandbox. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+
+	<!-- Electron's helper processes share the app's container through this group;
+	     the id must be the team id followed by the bundle id. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>LT2PL7NDY6.com.codebridger.frameflow</string>
+	</array>
+
+	<!-- Gemini, ElevenLabs and Firebase sign-in. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- The local MCP server AI apps connect to (127.0.0.1 only), and the one-time
+	     loopback page that hands a browser sign-in back to the app. -->
+	<key>com.apple.security.network.server</key>
+	<true/>
+
+	<!-- Footage, folders and export destinations the user picks in an open or save
+	     panel, kept across launches with app-scoped security bookmarks. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<!-- The default projects folder, ~/Movies/FrameFlow, without a panel. -->
+	<key>com.apple.security.assets.movies.read-write</key>
+	<true/>
+</dict>
+</plist>

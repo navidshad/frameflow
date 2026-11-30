@@ -1,18 +1,8 @@
 <template>
 	<SectionHeader title="Agent access"
-		description="Claude Code, Codex or another MCP client can work on the project you have open." />
+		description="What a connected AI app may do. Turning apps on and connecting them is under AI." />
 
-	<SettingsGroup title="Access">
-		<SettingsRow title="Let an agent in your terminal read and edit the open project"
-			:description="state?.running ? 'Over MCP. Only this computer can connect.' : 'Over MCP. Off: nothing is listening.'">
-			<div class="flex gap-3.5" role="radiogroup" aria-label="Agent access">
-				<button v-for="opt in ([false, true] as const)" :key="String(opt)" role="radio" :aria-checked="enabled === opt"
-					class="tab-u !h-7" :class="{ 'tab-u-active': enabled === opt }"
-					:disabled="busy" @click="setEnabled(opt)">{{ opt ? 'On' : 'Off' }}</button>
-			</div>
-			<p v-if="state?.error" class="mt-2 text-xs text-red-500">{{ state.error }}</p>
-		</SettingsRow>
-
+	<SettingsGroup title="Connection">
 		<SettingsRow title="Address">
 			<div class="flex items-center gap-2">
 				<span class="font-mono text-xs truncate">{{ address }}</span>
@@ -27,20 +17,6 @@
 				<button class="btn-text btn-text-primary !h-auto !px-0 !text-[11px]" @click="newToken">New token</button>
 			</div>
 		</SettingsRow>
-	</SettingsGroup>
-
-	<SettingsGroup title="Connect your agent">
-		<div class="flex gap-3.5 mt-2">
-			<button v-for="c in CLIENTS" :key="c.kind" class="tab-u !h-7" :class="{ 'tab-u-active': client === c.kind }"
-				@click="client = c.kind">{{ c.label }}</button>
-		</div>
-		<div class="mt-2 py-2.5 hair-t hair-b flex gap-3 items-start">
-			<code class="flex-1 font-mono text-[11px] leading-[1.7] text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap break-all">{{ snippet }}</code>
-		</div>
-		<p class="mt-1.5 text-[11px] text-zinc-500">
-			{{ CONNECT_HINTS[client] }}
-			<button class="btn-text btn-text-primary !h-auto !px-1 !text-[11px] align-baseline" @click="copy('snippet')">{{ copied === 'snippet' ? 'Copied' : 'Copy' }}</button>
-		</p>
 	</SettingsGroup>
 
 	<SettingsGroup title="What agents can do">
@@ -99,7 +75,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { CONNECT_HINTS, connectSnippet, type AgentClientKind, type AgentPermissions } from '@shared/agent'
+import type { AgentPermissions } from '@shared/agent'
 import { AUDIO_ACCESS, type AudioAccess } from '@shared/audioProposals'
 import { useAgentStore } from '../../stores/agentStore'
 import { dialog } from '../../composables/useDialog'
@@ -108,8 +84,9 @@ import SettingsGroup from './SettingsGroup.vue'
 import SettingsRow from './SettingsRow.vue'
 
 /**
- * Settings → Agent access: the switch, where to connect,
- * the connect command per CLI, what an agent may do, and who has been here.
+ * Settings › Advanced › Agent access: where FrameFlow listens, the token, what
+ * an agent may do, and who has been here. Turning access on and connecting an
+ * app are in Settings › AI (AISection, ConnectAppPanel).
  *
  * The real token stays in main. This card shows it masked and asks main to put
  * it on the clipboard, so it never sits in the renderer's memory or DOM.
@@ -118,14 +95,6 @@ import SettingsRow from './SettingsRow.vue'
 const api = (window as any).api
 const agent = useAgentStore()
 const state = computed(() => agent.access)
-const enabled = computed(() => !!state.value?.enabled)
-const busy = ref(false)
-
-const CLIENTS: { kind: AgentClientKind; label: string }[] = [
-	{ kind: 'claude', label: 'Claude Code' },
-	{ kind: 'codex', label: 'Codex' }
-]
-const client = ref<AgentClientKind>('claude')
 
 const PERMISSIONS: { key: Exclude<keyof AgentPermissions, 'generate'>; title: string; on: string; off: string }[] = [
 	{
@@ -151,26 +120,14 @@ const PERMISSIONS: { key: Exclude<keyof AgentPermissions, 'generate'>; title: st
 ]
 
 const address = computed(() => state.value?.url || 'http://127.0.0.1:47615/mcp')
-const snippet = computed(() => connectSnippet(client.value, address.value, state.value?.tokenShort || 'ff_••••'))
 
-const copied = ref<'token' | 'snippet' | null>(null)
+const copied = ref<'token' | null>(null)
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
-const copy = async (what: 'token' | 'snippet') => {
-	if (what === 'token') await api.copyAgentToken()
-	else await api.copyAgentSnippet(client.value)
+const copy = async (what: 'token') => {
+	await api.copyAgentToken()
 	copied.value = what
 	clearTimeout(copiedTimer)
 	copiedTimer = setTimeout(() => { copied.value = null }, 1500)
-}
-
-const setEnabled = async (on: boolean) => {
-	if (on === enabled.value) return
-	busy.value = true
-	try {
-		agent.access = await api.setAgentAccessEnabled(on)
-	} finally {
-		busy.value = false
-	}
 }
 
 const newToken = async () => {

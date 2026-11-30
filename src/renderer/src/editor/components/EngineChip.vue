@@ -80,6 +80,9 @@ import {
 import { useEngineStore } from '../../stores/engineStore'
 import { useEditorStore } from '../../stores/editorStore'
 import { useAgentStore } from '../../stores/agentStore'
+import { useEdition } from '../../composables/useEdition'
+
+const { features } = useEdition()
 
 const engine = useEngineStore()
 const editor = useEditorStore()
@@ -124,7 +127,7 @@ const groups = computed<Group[]>(() => {
 	const current = engine.settings.engine
 	const geminiOk = runnable('gemini-api')
 	return [
-		...CLI_ENGINE_IDS.map(cliGroup),
+		...(features.cliEngines ? CLI_ENGINE_IDS.map(cliGroup) : []),
 		{
 			id: 'gemini-api', runnable: geminiOk, note: geminiOk ? 'per 1M in' : reason('gemini-api'),
 			items: engine.geminiModels.map((m) => ({

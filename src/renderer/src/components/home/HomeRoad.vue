@@ -29,7 +29,7 @@
 				<button class="inline-flex items-center gap-[7px] h-10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-primary transition-colors disabled:opacity-50" :disabled="busy" @click="$emit('add')">
 					<span class="iconify tabler--paperclip w-3.5 h-3.5"></span>{{ road.add }}
 				</button>
-				<button v-if="road.kind === 'video'" class="inline-flex items-center gap-[7px] h-10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-primary transition-colors disabled:opacity-50" :disabled="busy" @click="$emit('link')">
+				<button v-if="road.kind === 'video' && features.urlImport" class="inline-flex items-center gap-[7px] h-10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-primary transition-colors disabled:opacity-50" :disabled="busy" @click="$emit('link')">
 					<span class="iconify tabler--link w-3.5 h-3.5"></span>From link
 				</button>
 			</div>
@@ -78,6 +78,9 @@
 import { computed, ref } from 'vue'
 import { isLegacyVideoThread } from '@shared/legacy'
 import type { DroppedFile, Road } from '@shared/homeRoads'
+import { useEdition } from '../../composables/useEdition'
+
+const { features } = useEdition()
 
 const LIMIT = 4
 

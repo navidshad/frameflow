@@ -1,5 +1,5 @@
 <template>
-	<SectionHeader title="General" description="Where FrameFlow keeps your work." />
+	<SectionHeader title="Projects" description="Where FrameFlow keeps your work." />
 
 	<SettingsGroup title="Projects folder">
 		<SettingsRow title="Location" description="Projects, imported media, renders and the cache." top>
@@ -18,7 +18,7 @@
 		</SettingsRow>
 	</SettingsGroup>
 
-	<SettingsGroup title="Data">
+	<SettingsGroup v-if="advanced" title="Data">
 		<SettingsRow title="Delete all data"
 			description="Permanently delete all chats, video summaries, and cached files. This action cannot be undone.">
 			<button class="h-[34px] px-3.5 rounded text-xs font-semibold text-red-500 dark:text-red-400 ring-1 ring-inset ring-red-400/50 hover:bg-red-500/10"
@@ -29,6 +29,8 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+
+defineProps<{ /** Settings › Show advanced settings: reveals Delete all data. */ advanced?: boolean }>()
 import { useRouter } from 'vue-router'
 import { useVideoStore } from '../../stores/videoStore'
 import { dialog } from '../../composables/useDialog'

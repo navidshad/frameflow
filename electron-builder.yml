@@ -47,6 +47,12 @@ extraResources:
     to: models
     filter:
       - '**/*'
+  # The Claude desktop extension's bridge (scripts/build-claude-extension.mjs), packed
+  # into a .mcpb per computer by src/main/claudeExtension.ts.
+  - from: out/claude-extension
+    to: claude-extension
+    filter:
+      - '**/*'
 
 # electron-builder excludes an extraResources SOURCE from the app package, but
 # not its siblings — so vendor/.cache (the downloaded upstream archives, kept

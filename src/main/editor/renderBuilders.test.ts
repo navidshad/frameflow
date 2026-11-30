@@ -280,7 +280,7 @@ describe('effects in the region graph', () => {
 
 	it('puts the filter in the clip’s own chain', () => {
 		expect(chainOf([{ id: 'e', kind: 'saturation', params: { amount: 0 } }]))
-			.toContain('eq=saturation=0')
+			.toContain("lutyuv=y=val:u='clip(floor(val*0)")
 	})
 
 	it('runs effects BEFORE the conform, so they act in source pixels', () => {

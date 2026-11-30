@@ -1,5 +1,8 @@
 import ffmpeg from 'fluent-ffmpeg'
+import { execFile } from 'child_process'
 import { runCommand } from './render'
+import { isMas } from '../edition'
+import { getFFmpegBinaryPath } from '../ffmpeg/binaries'
 import type { DeliveryFormat } from '@shared/types'
 
 /**
@@ -95,6 +98,31 @@ export function deliveryPath(sourcePath: string, spec: DeliverySpec): string {
 /** The hardware HEVC encoder exists on macOS builds only. */
 const HAS_HARDWARE_HEVC = process.platform === 'darwin'
 
+/** What the export says when HEVC needs a software encoder this ffmpeg does not have. */
+export const NO_SOFTWARE_HEVC =
+	'This Mac’s hardware encoder could not make the H.265 file, and this edition of FrameFlow has no ' +
+	'software H.265 encoder to fall back on. Export as H.264 or ProRes instead.'
+
+/**
+ * Whether the bundled ffmpeg has libx265 to fall back on.
+ *
+ * Never in the App Store edition: its ffmpeg is LGPL and x265 is GPL
+ * (scripts/build-ffmpeg-lgpl.sh). Otherwise asked of the binary itself, once
+ * -- `-encoders` -- so a dev run pointed at an LGPL build tells the truth too.
+ * A probe that cannot run at all keeps the old behaviour and assumes x265 is
+ * there; the encode itself will then report what is actually wrong.
+ */
+let softwareHevc: Promise<boolean> | null = null
+export function hasSoftwareHevc(): Promise<boolean> {
+	if (isMas()) return Promise.resolve(false)
+	softwareHevc ??= new Promise<boolean>((resolve) => {
+		execFile(getFFmpegBinaryPath(), ['-hide_banner', '-encoders'], { timeout: 15_000 }, (error, stdout) => {
+			resolve(error ? true : /^\s*V\S*\s+libx265\s/m.test(String(stdout)))
+		})
+	})
+	return softwareHevc
+}
+
 /**
  * Transcode the finished file to `format`, returning the new path.
  *
@@ -103,7 +131,10 @@ const HAS_HARDWARE_HEVC = process.platform === 'darwin'
  *
  * HEVC tries the hardware encoder first and, if that fails for any reason other
  * than the user cancelling (older Intel Macs, a busy media engine, a size it
- * refuses), repeats the pass with software x265 rather than failing the export.
+ * refuses), repeats the pass with software x265 rather than failing the export
+ * -- when this ffmpeg has x265. When it does not (always in the App Store
+ * edition), the export fails with NO_SOFTWARE_HEVC instead of a raw
+ * "Unknown encoder 'libx265'".
  */
 export async function deliver(options: {
 	sourcePath: string
@@ -112,6 +143,8 @@ export async function deliver(options: {
 	onProgress?: (percent: number) => void
 	/** Test seam: pretend the platform has / lacks the hardware HEVC encoder. */
 	hardware?: boolean
+	/** Test seam: pretend the bundled ffmpeg has / lacks libx265. */
+	softwareHevc?: boolean
 }): Promise<string | null> {
 	const spec = DELIVERY[options.format]
 	if (!spec) return null
@@ -121,14 +154,23 @@ export async function deliver(options: {
 	const run = (outputOptions: string[]) =>
 		runCommand(ffmpeg().input(options.sourcePath).outputOptions(outputOptions), outputPath, options.signal, options.onProgress)
 
+	const softwareAvailable = async () => options.softwareHevc ?? (await hasSoftwareHevc())
+
 	if (options.format === 'h265' && hardware) {
 		try {
 			await run(deliveryOptions('h265', true)!)
 			return outputPath
 		} catch (error) {
 			if (options.signal.aborted) throw error
-			console.warn('[deliver] Hardware HEVC failed, using software x265:', (error as Error)?.message)
+			const reason = (error as Error)?.message
+			if (!(await softwareAvailable())) {
+				console.warn('[deliver] Hardware HEVC failed and there is no software x265:', reason)
+				throw new Error(`${NO_SOFTWARE_HEVC} (${reason})`)
+			}
+			console.warn('[deliver] Hardware HEVC failed, using software x265:', reason)
 		}
+	} else if (options.format === 'h265' && !(await softwareAvailable())) {
+		throw new Error(NO_SOFTWARE_HEVC)
 	}
 	await run(deliveryOptions(options.format, false)!)
 	return outputPath

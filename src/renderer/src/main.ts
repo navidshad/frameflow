@@ -20,6 +20,7 @@ import LibVueComponents from 'pilotui'
 import 'pilotui/style.css'
 import { createPinia } from 'pinia'
 import { useAgentStore } from './stores/agentStore'
+import { useAccountStore } from './stores/accountStore'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -31,5 +32,7 @@ app.use(LibVueComponents, {
 })
 // Answers MCP agents' requests from anywhere in the app, not only the editor.
 useAgentStore(pinia)
+// Restores the FrameFlow account session (Firebase) before anyone presses Export.
+useAccountStore(pinia)
 
 app.mount('#app')

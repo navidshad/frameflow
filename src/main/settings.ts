@@ -7,6 +7,8 @@ import { ModelSettings } from '../shared/types'
 import { normalizePermissions, TOKEN_PREFIX, type AgentPermissions } from '../shared/agent'
 import type { AgentRecentSession } from '../shared/agentFeed'
 import { normalizeEngineSettings, type EngineSettings } from '../shared/engines'
+import { engineForEdition } from '../shared/edition'
+import { features } from './edition'
 import { normalizeAudioSettings, type AudioProviderSettings } from '../shared/audioProviders'
 import { isSetupComplete } from '../shared/setup'
 import { DEFAULT_MODEL_SETTINGS } from './constants/gemini'
@@ -30,6 +32,8 @@ interface Settings {
 	elevenLabsKey?: string
 	/** Set by the first-launch wizard. Absent for installs that predate it. */
 	setupComplete?: boolean
+	/** App Store build: security-scoped bookmarks by path, so picked folders and files stay readable after a relaunch. */
+	accessBookmarks?: Record<string, string>
 }
 
 export interface AgentAccessSettings {
@@ -141,7 +145,8 @@ class SettingsManager {
 					engine: normalizeEngineSettings(parsed.engine),
 					audio: normalizeAudioSettings(parsed.audio),
 					elevenLabsKey: open('elevenLabsKey', parsed.elevenLabsKeyEnc, parsed.elevenLabsKey),
-					setupComplete: typeof parsed.setupComplete === 'boolean' ? parsed.setupComplete : undefined
+					setupComplete: typeof parsed.setupComplete === 'boolean' ? parsed.setupComplete : undefined,
+					accessBookmarks: parsed.accessBookmarks && typeof parsed.accessBookmarks === 'object' ? parsed.accessBookmarks : undefined
 				}
 			}
 		} catch (error) {
@@ -358,6 +363,15 @@ class SettingsManager {
 		})
 	}
 
+	getAccessBookmarks(): Record<string, string> {
+		return { ...(this.settings.accessBookmarks || {}) }
+	}
+
+	setAccessBookmarks(bookmarks: Record<string, string>): void {
+		this.settings.accessBookmarks = bookmarks
+		this.saveSettings()
+	}
+
 	markSetupComplete(): void {
 		this.settings.setupComplete = true
 		this.saveSettings()
@@ -366,7 +380,8 @@ class SettingsManager {
 	// ===== AI engine =====
 
 	getEngineSettings(): EngineSettings {
-		return normalizeEngineSettings(this.settings.engine)
+		const saved = normalizeEngineSettings(this.settings.engine)
+		return { ...saved, engine: engineForEdition(saved.engine, features) }
 	}
 
 	updateEngineSettings(patch: Partial<EngineSettings>): EngineSettings {

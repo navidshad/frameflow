@@ -41,6 +41,24 @@ To exercise the build **without** spending a version number, run the workflow
 manually from the Actions tab. A manual run builds everything and uploads the
 artefacts to the run, but publishes nothing.
 
+### The Mac App Store build
+
+The store build comes from the same code and takes the same version number, but nothing
+in CI builds or uploads it. `npm run build:mas` makes the `.pkg` (settings in
+`electron-builder.mas.yml`), and it is uploaded to App Store Connect by hand.
+
+Mark the exact commit that was submitted, so the store build can always be found again:
+
+```bash
+git tag -a mas-v1.2.0 -m "Mac App Store 1.2.0" <commit> && git push origin mas-v1.2.0
+```
+
+A `mas-v*` tag does not start the release workflow; only `v*` tags do.
+
+1.1.25 is the exception to "same code, same number". `v1.1.25` is the installer release,
+and `mas-v1.1.25` is the later commit submitted to the App Store under that number. From
+1.2.0, one number means one version of the code in both places.
+
 ### Intel Macs
 
 There is no Intel (x64) macOS installer. It was dropped from the matrix to keep

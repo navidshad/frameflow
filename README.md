@@ -175,6 +175,7 @@ Installers are on the [**Releases**](https://github.com/navidshad/frameflow/rele
 **What you need**
 
 - A **Google Gemini API key**. FrameFlow asks for it on first launch and uses it for transcripts, scene descriptions and images. You get one at [Google AI Studio](https://aistudio.google.com/app/apikey).
+- A **free FrameFlow account** to export. You can open, edit and preview without one. Sign in with Apple, Google or an email address.
 - Optional: **Claude Code**, if you want it to do the editing. It runs on your own Claude plan.
 - Optional: an **ElevenLabs** key for generated voice, music and sound.
 

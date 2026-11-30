@@ -34,6 +34,19 @@
  *   node scripts/fetch-ffmpeg.mjs --verify-only   re-check what is installed (CI gate)
  *   node scripts/fetch-ffmpeg.mjs --print-hashes  download + print sha256, for bumping
  *
+ * Variants
+ * --------
+ * The default is the GPL build above, in vendor/ffmpeg, for the DMG.
+ *
+ * FRAMEFLOW_FFMPEG_VARIANT=lgpl (or npm_config_frameflow_edition=mas) selects
+ * the Mac App Store build instead: scripts/ffmpeg-manifest.lgpl.json, installed
+ * to vendor/ffmpeg-lgpl so the GPL install is never touched. The App Store's
+ * terms conflict with the GPL, and nobody publishes a checksummed LGPL macOS
+ * FFmpeg, so that variant is BUILT from pinned official tarballs by
+ * scripts/build-ffmpeg-lgpl.sh (~5-10 min, macOS only) rather than downloaded.
+ * Its licence gate is this one inverted: --enable-gpl, --enable-nonfree and
+ * --enable-version3 are forbidden, and the binary must call itself LGPL 2.1.
+ *
  * Target selection honours npm_config_platform / npm_config_arch, which is how
  * the release workflow cross-builds macOS x64 on an arm64 runner. Getting this
  * wrong ships an arm64 ffmpeg inside an x64 app, which fails only at runtime on
@@ -48,10 +61,20 @@ import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const VENDOR = path.join(ROOT, 'vendor', 'ffmpeg')
+const VARIANT =
+	process.env.FRAMEFLOW_FFMPEG_VARIANT === 'lgpl' || process.env.npm_config_frameflow_edition === 'mas'
+		? 'lgpl'
+		: 'gpl'
+const IS_LGPL = VARIANT === 'lgpl'
+const MANIFEST = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'scripts', IS_LGPL ? 'ffmpeg-manifest.lgpl.json' : 'ffmpeg-manifest.json'), 'utf8')
+)
+const VENDOR = path.join(ROOT, IS_LGPL ? MANIFEST.outDir : path.join('vendor', 'ffmpeg'))
 const CACHE = path.join(ROOT, 'vendor', '.cache')
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'ffmpeg-manifest.json'), 'utf8'))
 const GPL_TEXT = path.join(ROOT, 'build', 'licenses', 'GPL-3.0.txt')
+/** Where the configure line is found. A GPL build always has --enable-gpl; an LGPL one never does. */
+const CONFIGURE_NEEDLE = MANIFEST.configureNeedle || '--enable-gpl'
+const VENDOR_REL = path.relative(ROOT, VENDOR)
 
 const argv = process.argv.slice(2)
 const VERIFY_ONLY = argv.includes('--verify-only')
@@ -92,9 +115,17 @@ function resolveTarget() {
  * configure line, so the string can never straddle a chunk edge undetected.
  */
 function readConfigureLine(binaryPath) {
+	const line = readCString(binaryPath, CONFIGURE_NEEDLE)
+	// Some builds embed the line as "%sconfiguration: --prefix=..."
+	// inside one string; keep only the flags.
+	return line === null ? null : line.replace(/^.*?configuration:\s*/, '')
+}
+
+/** The NUL-terminated C string in a binary that contains `needle`, or null. */
+function readCString(binaryPath, needle) {
 	const CHUNK = 8 * 1024 * 1024
 	const OVERLAP = 64 * 1024
-	const NEEDLE = Buffer.from('--enable-gpl')
+	const NEEDLE = Buffer.from(needle)
 	const fd = fs.openSync(binaryPath, 'r')
 	try {
 		const size = fs.fstatSync(fd).size
@@ -115,9 +146,7 @@ function readConfigureLine(binaryPath) {
 				while (start > 0 && slice[start - 1] !== 0x00) start--
 				let end = hit
 				while (end < read && slice[end] !== 0x00) end++
-				// Some builds embed the line as "%sconfiguration: --prefix=..."
-				// inside one string; keep only the flags.
-				return slice.subarray(start, end).toString('latin1').replace(/^.*?configuration:\s*/, '')
+				return slice.subarray(start, end).toString('latin1')
 			}
 			if (pos + read >= size) break
 			pos += step
@@ -155,7 +184,15 @@ function assertRedistributable(binaryPath) {
 	}
 	for (const flag of MANIFEST.requiredFlags) {
 		if (!cfg.includes(flag)) {
-			throw new Error(`${name} is missing ${flag}; the encoders this app needs would be absent.`)
+			const why = MANIFEST.requiredFlagsWhy || 'the encoders this app needs would be absent.'
+			throw new Error(`${name} is missing ${flag}; ${why}`)
+		}
+	}
+	// libavutil embeds its licence as a string (FFMPEG_LICENSE): the build's own
+	// statement of what it is, independent of how the configure line is spelled.
+	for (const needle of MANIFEST.requiredStrings || []) {
+		if (readCString(binaryPath, needle) === null) {
+			throw new Error(`${name} does not describe itself as "${needle}"; it is not the ${MANIFEST.license} build.`)
 		}
 	}
 	return cfg
@@ -287,14 +324,60 @@ function installedTarget() {
 }
 
 function expectedBinaries(target) {
-	return MANIFEST.targets[target].archives.flatMap((a) => Object.keys(a.members))
+	const spec = MANIFEST.targets[target]
+	return spec.binaries || spec.archives.flatMap((a) => Object.keys(a.members))
+}
+
+/**
+ * The LGPL variant's install: build from source (or reuse a finished build of
+ * the same version), then copy into VENDOR. Returns the provenance lines for
+ * the sources it was built from.
+ */
+function buildFromSource(target, spec) {
+	if (process.platform !== 'darwin') {
+		die(`the ${MANIFEST.license} build of ${target} is compiled from source and needs a macOS host.`)
+	}
+	const stage = path.join(CACHE, 'ffmpeg-lgpl-build', spec.build.arch)
+	const sourcesFile = path.join(stage, 'SOURCES.txt')
+	const staged = () =>
+		spec.binaries.every((b) => fs.existsSync(path.join(stage, b))) &&
+		fs.existsSync(sourcesFile) &&
+		fs.readFileSync(sourcesFile, 'utf8').includes(`\nffmpeg ${MANIFEST.ffmpegVersion}\n`)
+
+	if (staged()) {
+		log(`reusing the finished build in ${path.relative(ROOT, stage)}`)
+	} else {
+		log(`building FFmpeg ${MANIFEST.ffmpegVersion} (${MANIFEST.license}) for ${target} from source -- this takes several minutes`)
+		const r = spawnSync('bash', [path.join(ROOT, spec.build.script), '--arch', spec.build.arch, '--out', stage], {
+			stdio: 'inherit'
+		})
+		if (r.status !== 0) die(`${spec.build.script} failed (exit ${r.status ?? r.signal}).`)
+		if (!staged()) die(`${spec.build.script} finished but ${path.relative(ROOT, stage)} does not hold FFmpeg ${MANIFEST.ffmpegVersion}.`)
+	}
+
+	fs.rmSync(VENDOR, { recursive: true, force: true })
+	fs.mkdirSync(VENDOR, { recursive: true })
+	for (const b of spec.binaries) {
+		fs.copyFileSync(path.join(stage, b), path.join(VENDOR, b))
+		fs.chmodSync(path.join(VENDOR, b), 0o755)
+	}
+	// LGPL compliance: FFmpeg's own LGPL-2.1 text, plus every bundled library's
+	// licence, travel with the binaries they cover.
+	if (!fs.existsSync(path.join(stage, 'LICENSE.txt'))) die('the build did not stage the LGPL text (LICENSE.txt).')
+	fs.copyFileSync(path.join(stage, 'LICENSE.txt'), path.join(VENDOR, 'LICENSE.txt'))
+	fs.cpSync(path.join(stage, 'licenses'), path.join(VENDOR, 'licenses'), { recursive: true })
+	return fs.readFileSync(sourcesFile, 'utf8').trimEnd().split('\n')
 }
 
 async function main() {
 	const target = resolveTarget()
 	const spec = MANIFEST.targets[target]
-	const stamp = `${target}@${MANIFEST.ffmpegVersion}`
+	const stamp = `${target}@${MANIFEST.ffmpegVersion}${IS_LGPL ? '+lgpl' : ''}`
 
+	if (PRINT_HASHES && spec.build) {
+		log(`the ${MANIFEST.license} build is compiled from source; its pinned hashes live in ${spec.build.script}.`)
+		return
+	}
 	if (PRINT_HASHES) {
 		fs.mkdirSync(CACHE, { recursive: true })
 		for (const a of spec.archives) {
@@ -308,7 +391,9 @@ async function main() {
 	const present = expectedBinaries(target).every((b) => fs.existsSync(path.join(VENDOR, b)))
 
 	if (VERIFY_ONLY) {
-		if (!present) die(`nothing installed in vendor/ffmpeg. Run: node scripts/fetch-ffmpeg.mjs`)
+		if (!present) {
+			die(`nothing installed in ${VENDOR_REL}. Run: ${IS_LGPL ? 'FRAMEFLOW_FFMPEG_VARIANT=lgpl ' : ''}node scripts/fetch-ffmpeg.mjs`)
+		}
 		if (installedTarget() !== stamp) die(`installed ${installedTarget()}, expected ${stamp}`)
 		for (const b of expectedBinaries(target)) assertRedistributable(path.join(VENDOR, b))
 		log(`verified ${stamp}: ${MANIFEST.license}, no forbidden flags`)
@@ -339,7 +424,9 @@ async function main() {
 		''
 	]
 
-	for (const a of spec.archives) {
+	if (spec.build) provenance.push(...buildFromSource(target, spec))
+
+	for (const a of spec.archives || []) {
 		const cached = path.join(CACHE, `${a.sha256.slice(0, 16)}-${path.basename(new URL(a.url).pathname)}`)
 		if (!fs.existsSync(cached) || sha256(cached) !== a.sha256) {
 			log(`downloading ${path.basename(new URL(a.url).pathname)}`)
@@ -362,15 +449,18 @@ async function main() {
 	}
 
 	// GPL compliance: the licence text travels with the binary it covers.
-	if (fs.existsSync(GPL_TEXT)) {
-		fs.copyFileSync(GPL_TEXT, path.join(VENDOR, 'LICENSE.txt'))
-	} else {
-		die(`missing ${path.relative(ROOT, GPL_TEXT)} -- the GPL text must ship alongside the binaries.`)
+	// (The LGPL build already copied its own LGPL-2.1 text in buildFromSource.)
+	if (!IS_LGPL) {
+		if (fs.existsSync(GPL_TEXT)) {
+			fs.copyFileSync(GPL_TEXT, path.join(VENDOR, 'LICENSE.txt'))
+		} else {
+			die(`missing ${path.relative(ROOT, GPL_TEXT)} -- the GPL text must ship alongside the binaries.`)
+		}
 	}
 
 	fs.writeFileSync(path.join(VENDOR, 'PROVENANCE.txt'), provenance.join('\n') + '\n')
 	fs.writeFileSync(path.join(VENDOR, '.target'), stamp + '\n')
-	log(`installed and verified ${stamp} (${MANIFEST.license})`)
+	log(`installed and verified ${stamp} (${MANIFEST.license}) in ${VENDOR_REL}`)
 }
 
 main().catch((err) => die(process.env.DEBUG ? err?.stack || String(err) : err?.message || String(err)))

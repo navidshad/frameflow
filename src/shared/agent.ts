@@ -80,33 +80,33 @@ export function permissionRefusal(permission: AgentPermission, perms: AgentPermi
 	if (permission === 'read') return null
 	if (permission === 'edit' && !perms.edit) {
 		return 'Refused: the user has not allowed agents to edit the timeline in FrameFlow ' +
-			'(Settings → Agent access → "Edit the timeline"). Tell the user what you would change and ' +
+			'(Settings → Advanced → Agent access → "Edit the timeline"). Tell the user what you would change and ' +
 			'ask them to allow editing, or to make the change themselves.'
 	}
 	if (permission === 'html' && !perms.html) {
 		return 'Refused: the user has not allowed agents to write custom HTML motion layers ' +
-			'(Settings → Agent access → "Write custom HTML motion layers"). Use a built-in template, ' +
+			'(Settings → Advanced → Agent access → "Write custom HTML motion layers"). Use a built-in template, ' +
 			'or ask the user to allow it.'
 	}
 	if (permission === 'sound' && !perms.sound) {
 		return 'Refused: the user has not allowed agents to make sounds with the built-in synth ' +
-			'(Settings → Agent access → "Make sounds with the built-in synth"). Describe the sounds you would ' +
+			'(Settings → Advanced → Agent access → "Make sounds with the built-in synth"). Describe the sounds you would ' +
 			'add and ask the user to allow it, or to add them from the Sound tab.'
 	}
 	if (permission === 'propose' && perms.generate === 'off') {
 		return 'Refused: the user has turned audio providers off for agents ' +
-			'(Settings → Agent access → "Generate audio with a provider"). Say what you would make and why; the user can ' +
+			'(Settings → Advanced → Agent access → "Generate audio with a provider"). Say what you would make and why; the user can ' +
 			'make it from the Sound tab. The built-in synth (addSounds) is free and does not need this.'
 	}
 	if (permission === 'generate' && perms.generate !== 'auto') {
 		return perms.generate === 'off'
-			? 'Refused: the user has turned audio providers off for agents (Settings → Agent access). The built-in synth (addSounds) is free.'
+			? 'Refused: the user has turned audio providers off for agents (Settings → Advanced → Agent access). The built-in synth (addSounds) is free.'
 			: 'Refused: the user wants to be asked before audio is generated. Use propose_audio: it shows the user a form ' +
 				'with what you would make, and makes it when they say yes.'
 	}
 	if (permission === 'export' && !perms.export) {
 		return 'Refused: exporting is turned off for agents. Ask the user to press Export in FrameFlow, ' +
-			'or to allow "Export videos to disk" in Settings → Agent access, then try again.'
+			'or to allow "Export videos to disk" in Settings → Advanced → Agent access, then try again.'
 	}
 	return null
 }
@@ -157,7 +157,7 @@ export function checkRequest(headers: RequestHeaders, options: { port: number; t
 	if (!match || !tokensMatch(match[1].trim(), options.token)) {
 		return {
 			ok: false, status: 401,
-			message: 'Missing or wrong access token. Copy the connect command from FrameFlow → Settings → Agent access.'
+			message: 'Missing or wrong access token. Connect again from FrameFlow → Settings → AI.'
 		}
 	}
 	return { ok: true }
