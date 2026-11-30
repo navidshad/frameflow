@@ -153,19 +153,4 @@
 	window.addEventListener('resize', () => { measure(); ask() })
 	window.addEventListener('load', () => { measure(); ask() })
 	new ResizeObserver(() => { measure(); ask() }).observe(document.body)
-
-	// ---- offer the download for the computer in front of the visitor ----
-	const platform = `${(navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ''}`.toLowerCase()
-	const os = platform.includes('win') ? 'win' : platform.includes('linux') ? 'linux' : 'mac'
-	const names = { mac: ['macOS', 'brand-apple'], win: ['Windows', 'brand-windows'], linux: ['Linux', 'brand-ubuntu'] }
-	const cta = document.getElementById('hero-cta')
-	if (cta && os !== 'mac') {
-		cta.querySelectorAll('a').forEach((a) => {
-			const [name, icon] = names[a.dataset.os]
-			const mine = a.dataset.os === os
-			a.className = mine ? 'btn' : 'link'
-			a.innerHTML = mine ? `<svg class="ic" aria-hidden="true"><use href="img/icons.svg#${icon}"></use></svg>Download for ${name}` : name
-			if (mine) cta.prepend(a)
-		})
-	}
 })()

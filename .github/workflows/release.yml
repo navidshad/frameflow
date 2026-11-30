@@ -204,6 +204,29 @@ jobs:
       - name: Write release notes
         run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
 
+      # The same installers again, under names without a version, so that
+      # releases/latest/download/<name> always gives the newest one. The website's
+      # download links rely on these names. The versioned files stay as they are:
+      # the app's updater reads those. This runs while the release is still a draft,
+      # so a failure here leaves nothing half published.
+      - name: Add copies with fixed names
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          DIR="$RUNNER_TEMP/fixed-names"
+          mkdir -p "$DIR"
+          copy() {
+            gh release download "$GITHUB_REF_NAME" --pattern "$1" --output "$DIR/$2"
+            gh release upload "$GITHUB_REF_NAME" "$DIR/$2" --clobber
+            rm "$DIR/$2"
+          }
+          copy "FrameFlow-$VERSION-arm64.dmg" FrameFlow-mac-arm64.dmg
+          copy "FrameFlow-Setup-$VERSION.exe" FrameFlow-windows-x64.exe
+          copy "FrameFlow-$VERSION.AppImage" FrameFlow-linux-x64.AppImage
+          copy "frameflow_${VERSION}_amd64.deb" FrameFlow-linux-x64.deb
+
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

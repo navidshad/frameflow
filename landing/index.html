@@ -24,6 +24,7 @@
 <meta name="twitter:description" content="A desktop AI video editor. Say what you want; it builds the cut on a real timeline.">
 <meta name="twitter:image" content="https://frameflow.download/img/social.png">
 
+<link rel="alternate" type="text/plain" href="/llms.txt" title="FrameFlow, summarised for AI agents">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,8 +46,13 @@
 			"applicationCategory": "MultimediaApplication",
 			"applicationSubCategory": "Video editor",
 			"operatingSystem": "macOS, Windows, Linux",
-			"downloadUrl": "https://github.com/navidshad/frameflow/releases/latest",
-			"license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+			"downloadUrl": [
+				"https://frameflow.download/download/mac",
+				"https://frameflow.download/download/windows",
+				"https://frameflow.download/download/linux",
+				"https://frameflow.download/download/deb"
+			],
+			"license": "https://polyformproject.org/licenses/noncommercial/1.0.0",
 			"isAccessibleForFree": true,
 			"offers": {
 				"@type": "Offer",
@@ -110,7 +116,7 @@
 			<a href="#features">Features</a>
 			<a href="#questions">Questions</a>
 			<a href="https://github.com/navidshad/frameflow">GitHub</a>
-			<a class="btn small" href="#download">Download</a>
+			<a class="btn small" href="#download" data-download>Download</a>
 		</nav>
 	</div>
 </header>
@@ -123,10 +129,11 @@
 		<div>
 			<p class="lede"><strong>FrameFlow is an AI video editor for macOS, Windows and Linux.</strong> Drop in your footage and say what you want. It builds the cut on a real timeline, so you can still change anything by hand.</p>
 			<div class="cta" id="hero-cta">
-				<a class="btn" data-os="mac" href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-apple"/></svg>Download for macOS</a>
-				<a class="link" data-os="win" href="https://github.com/navidshad/frameflow/releases/latest">Windows</a>
-				<a class="link" data-os="linux" href="https://github.com/navidshad/frameflow/releases/latest">Linux</a>
+				<a class="btn" data-file="mac" aria-label="Download for macOS" href="/download/mac"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-apple"/></svg>Download for macOS</a>
+				<a class="link" data-file="win" aria-label="Download for Windows" href="/download/windows">Windows</a>
+				<a class="link" data-file="linux" aria-label="Download for Linux" href="/download/linux">Linux</a>
 			</div>
+			<p class="fine" id="hero-note">The Mac version needs an M1 chip or newer.</p>
 			<p class="fine">Free for personal and other noncommercial use, with every current feature included.</p>
 		</div>
 	</div>
@@ -412,7 +419,7 @@
 			</details>
 			<details>
 				<summary>Is FrameFlow free?</summary>
-				<p>Yes, today it is. Every feature FrameFlow has right now is free for personal and other noncommercial use, under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial License 1.0.0</a>. Commercial use needs a separate license. The AI features run on your own accounts (a Google Gemini API key, and optionally your Claude plan or an ElevenLabs key), so any AI cost is billed by those services, not by FrameFlow. Exporting asks you to sign in with a free FrameFlow account.</p>
+				<p>Yes, today it is. Every feature FrameFlow has right now is free for personal and other noncommercial use, under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>. Commercial use needs a separate license. The AI features run on your own accounts (a Google Gemini API key, and optionally your Claude plan or an ElevenLabs key), so any AI cost is billed by those services, not by FrameFlow. Exporting asks you to sign in with a free FrameFlow account.</p>
 			</details>
 			<details>
 				<summary>What is the difference between Light and Pro mode?</summary>
@@ -459,9 +466,10 @@
 		<h2 id="get-h">Get FrameFlow</h2>
 		<div>
 			<ul class="platforms">
-				<li><a href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-apple"/></svg><span><b>macOS</b>Apple Silicon, signed and notarised</span><em>.dmg</em></a></li>
-				<li><a href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-windows"/></svg><span><b>Windows</b>x64. Not signed yet, so SmartScreen will warn</span><em>.exe</em></a></li>
-				<li><a href="https://github.com/navidshad/frameflow/releases/latest"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-ubuntu"/></svg><span><b>Linux</b>x64</span><em>.AppImage, .deb</em></a></li>
+				<li><a data-file="mac" href="/download/mac"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-apple"/></svg><span><b>macOS</b>M1 chip or newer, signed and notarised</span><em>.dmg</em></a></li>
+				<li><a data-file="win" href="/download/windows"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-windows"/></svg><span><b>Windows</b>x64. Not signed yet, so SmartScreen will warn</span><em>.exe</em></a></li>
+				<li><a data-file="linux" href="/download/linux"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-ubuntu"/></svg><span><b>Linux</b>x64, for most distributions</span><em>.AppImage</em></a></li>
+				<li><a data-file="deb" href="/download/deb"><svg class="ic" aria-hidden="true"><use href="img/icons.svg#brand-ubuntu"/></svg><span><b>Ubuntu and Debian</b>x64</span><em>.deb</em></a></li>
 			</ul>
 			<p class="needs">You need a <a href="https://aistudio.google.com/app/apikey">Google Gemini API key</a>; FrameFlow asks for it on first launch. Free for personal and other noncommercial use.</p>
 		</div>
@@ -491,6 +499,7 @@
 	<div class="lane"><div class="head" aria-hidden="true"></div></div>
 </nav>
 
+<script src="js/download.js" defer></script>
 <script src="js/scenes.js" defer></script>
 <script src="js/usecases.js" defer></script>
 <script src="js/strip.js" defer></script>

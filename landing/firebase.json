@@ -4,6 +4,13 @@
     "ignore": ["firebase.json", ".firebaserc", "README.md", "tools/**", "**/.*", "**/node_modules/**"],
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      { "source": "/download", "destination": "/#download", "type": 302 },
+      { "source": "/download/mac", "destination": "https://github.com/navidshad/frameflow/releases/download/v1.1.25/FrameFlow-1.1.25-arm64.dmg", "type": 302 },
+      { "source": "/download/windows", "destination": "https://github.com/navidshad/frameflow/releases/download/v1.1.25/FrameFlow-Setup-1.1.25.exe", "type": 302 },
+      { "source": "/download/linux", "destination": "https://github.com/navidshad/frameflow/releases/download/v1.1.25/FrameFlow-1.1.25.AppImage", "type": 302 },
+      { "source": "/download/deb", "destination": "https://github.com/navidshad/frameflow/releases/download/v1.1.25/frameflow_1.1.25_amd64.deb", "type": 302 }
+    ],
     "headers": [
       { "source": "**/*.@(mp4|webp|jpg|png|svg|woff2)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
       { "source": "**/*.@(css|js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }

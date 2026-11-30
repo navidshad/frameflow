@@ -22,6 +22,7 @@ and the motion layer are separate files, and browsers refuse to load those from 
 | `js/scenes.js` | The shared parts of the app pieces, and the whole editor shown in the hero. |
 | `js/usecases.js` | One scene per use case. Each takes one part of the app, enlarges it, and is `build(root)` returning `render(p)`, with `p` from 0 to 1. |
 | `js/strip.js` | The "Whatever you film" clips: switches each one's edit on and off from the clip's own clock. |
+| `js/download.js` | Download buttons: picks the visitor's system, and moves the links to the newest GitHub release. The HTML links to `/download/mac`, `/download/windows`, `/download/linux` and `/download/deb`. Those are redirects in `firebase.json`, and they work without JavaScript. Keep these addresses: `llms.txt` and the structured data use them too. The plain local server does not run redirects. |
 | `js/scroll.js` | Turns scrolling into `p`, runs the hero, and builds the page timeline. |
 | `motion/week-board.html` | The real motion layer from the demo project, unchanged. `motion/runtime.js` is a small stand-in for the app's motion runtime (`src/shared/motion.ts`). |
 | `img/icons.svg` | The Tabler icons the app uses, as one sprite. |
