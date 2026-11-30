@@ -44,14 +44,16 @@ const lowerThird = (over: Partial<TimelineItem> = {}): TimelineItem => ({
 })
 
 /** Run jobs through the real Electron capture. */
-async function renderInElectron(jobs: MotionJob[], flags: string[] = []): Promise<{ timings: number[] }> {
+async function renderInElectron(jobs: MotionJob[], flags: string[] = []): Promise<{ timings: number[]; lockstep: number }> {
 	const jobsFile = join(dir, `jobs-${Date.now()}-${Math.random().toString(36).slice(2)}.json`)
 	writeFileSync(jobsFile, JSON.stringify(jobs))
 	const electron = createRequire(import.meta.url)('electron') as string
 	const env = { ...process.env }
 	delete env.ELECTRON_RUN_AS_NODE
+	// A new profile each time: nothing is left from another run or shared with an app.
+	const profile = mkdtempSync(join(dir, 'profile-'))
 	return await new Promise((resolvePromise, reject) => {
-		const child = spawn(electron, [harness, ...flags, jobsFile], { env })
+		const child = spawn(electron, [`--user-data-dir=${profile}`, harness, ...flags, jobsFile], { env })
 		let out = ''
 		let err = ''
 		child.stdout.on('data', (d) => { out += d })
@@ -225,6 +227,23 @@ describe.skipIf(!canOpenWindows)('motion layers, rendered for real', () => {
 		await renderInElectron([{ item, frame, outputPath }])
 		expect((await frameHashes(outputPath)).length).toBe(motionFrameCount(0.2, fps))
 	}, 60_000)
+
+	it('draws every layer the same when an export opens several windows at once', async () => {
+		// The short layer ends first, so the fifth window opens while three others
+		// are still capturing; its frames and theirs must not be disturbed.
+		const short = lowerThird({ out: 1, duration: 1 })
+		const shortAlone = join(dir, 'lower-third-short.mov')
+		await renderInElectron([{ item: short, frame, outputPath: shortAlone }])
+		const outputPath = (k: number) => join(dir, `lower-third-together-${k}.mov`)
+		const items = [short, lowerThird(), lowerThird(), lowerThird(), short]
+		const { lockstep } = await renderInElectron(
+			items.map((item, k) => ({ item, frame, outputPath: outputPath(k) })), ['--together'])
+		expect(lockstep).toBe(4)
+		const [whole, brief] = [await frameHashes(first), await frameHashes(shortAlone)]
+		for (const [k, item] of items.entries()) {
+			expect(await frameHashes(outputPath(k)), `layer ${k}`).toEqual(item === short ? brief : whole)
+		}
+	}, 120_000)
 })
 
 describe.skipIf(!canOpenWindows)('a motion layer through the export graph', () => {
