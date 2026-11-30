@@ -1,6 +1,6 @@
 {
   "name": "frameflow",
-  "version": "1.1.25",
+  "version": "1.2.0",
   "type": "module",
   "description": "AI video editor for desktop. Edit by chat on a real timeline: cut filler, sync multicam, add motion graphics, captions and thumbnails.",
   "keywords": [
