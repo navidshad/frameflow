@@ -1,9 +1,10 @@
 /* Download buttons: one press gets the file.
  *
- * The page's own links already point at real installer files, so they work before
- * this script runs, or if GitHub cannot be reached. Installer names carry their
- * version, so this asks GitHub for the newest release and moves the links to it.
- * An older installer still works: the app updates itself.
+ * The page's own links (/download/mac and so on) are redirects to the installers,
+ * set in firebase.json. They need no JavaScript, so search engines and AI agents
+ * can follow them too. This script offers the right system's file, then asks GitHub
+ * for the newest release and moves the links to it. If that fails, the redirects
+ * still give a file.
  */
 (() => {
 	const LATEST = 'https://api.github.com/repos/navidshad/frameflow/releases/latest'
@@ -15,9 +16,9 @@
 		deb: /_amd64\.deb$/
 	}
 	const SYSTEMS = {
-		mac: { name: 'macOS', icon: 'brand-apple', note: 'For Macs with an M1 chip or newer.' },
-		win: { name: 'Windows', icon: 'brand-windows', note: 'Windows may show a warning, because the installer is not signed yet.' },
-		linux: { name: 'Linux', icon: 'brand-ubuntu', note: 'An AppImage for 64-bit PCs. There is a .deb under Get FrameFlow.' }
+		mac: { name: 'macOS', path: '/download/mac', icon: 'brand-apple', note: 'For Macs with an M1 chip or newer.' },
+		win: { name: 'Windows', path: '/download/windows', icon: 'brand-windows', note: 'Windows may show a warning, because the installer is not signed yet.' },
+		linux: { name: 'Linux', path: '/download/linux', icon: 'brand-ubuntu', note: 'An AppImage for 64-bit PCs. There is a .deb under Get FrameFlow.' }
 	}
 
 	/** 'mac', 'win' or 'linux', or null for a phone, a tablet or anything else FrameFlow does not run on. */
@@ -59,7 +60,7 @@
 	if (os) {
 		document.querySelectorAll('a[data-download]').forEach((a) => {
 			a.dataset.file = os
-			a.href = a.dataset[os]
+			a.href = SYSTEMS[os].path
 		})
 	}
 
