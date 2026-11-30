@@ -41,6 +41,25 @@ To exercise the build **without** spending a version number, run the workflow
 manually from the Actions tab. A manual run builds everything and uploads the
 artefacts to the run, but publishes nothing.
 
+### The website's download links
+
+The site links to `frameflow.download/download/mac`, `/windows`, `/linux` and `/deb`.
+They are redirects in `landing/firebase.json`, so they work for search engines and AI
+agents as well as people. For visitors with JavaScript, `landing/js/download.js` also
+moves the page's links to the newest release.
+
+The `publish` job adds a copy of each installer under a name without a version, such as
+`FrameFlow-mac-arm64.dmg`. v1.1.25 was published before that, so the redirects point at
+its versioned files for now. **Once, after v1.2.0 is published**, change them to these and
+deploy the site. After that they follow every release on their own:
+
+| Address | Redirect to `https://github.com/navidshad/frameflow/releases/latest/download/…` |
+|---|---|
+| `/download/mac` | `FrameFlow-mac-arm64.dmg` |
+| `/download/windows` | `FrameFlow-windows-x64.exe` |
+| `/download/linux` | `FrameFlow-linux-x64.AppImage` |
+| `/download/deb` | `FrameFlow-linux-x64.deb` |
+
 ### The Mac App Store build
 
 The store build comes from the same code and takes the same version number, but nothing

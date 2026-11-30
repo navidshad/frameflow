@@ -29,8 +29,20 @@ Key facts:
 - Export: MP4 (H.264 or H.265) or ProRes 422 HQ.
 - Images workspace: an image board with requests, variations, references, upscaling and model choice.
 
+## Download
+
+Each link redirects straight to the installer, without JavaScript or an account. The files are 290 to 610 MB.
+
+- [macOS, Apple Silicon (M1 or newer), .dmg](https://frameflow.download/download/mac): signed and notarised. There is no installer for Intel Macs.
+- [Windows x64, .exe](https://frameflow.download/download/windows): not signed yet, so SmartScreen warns.
+- [Linux x64, .AppImage](https://frameflow.download/download/linux)
+- [Ubuntu and Debian x64, .deb](https://frameflow.download/download/deb)
+
 ## Links
 
-- [Download FrameFlow](https://frameflow.download/#download)
+- [Website](https://frameflow.download/)
+- [Support](https://frameflow.download/support)
+- [Privacy policy](https://frameflow.download/privacy)
+- [All releases and release notes](https://github.com/navidshad/frameflow/releases)
 - [Source code and documentation](https://github.com/navidshad/frameflow)
 - [License](https://github.com/navidshad/frameflow/blob/main/LICENSE)
