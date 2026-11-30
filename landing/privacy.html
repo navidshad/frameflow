@@ -59,15 +59,27 @@
 			<p>FrameFlow's AI features run on accounts that belong to you, such as a Google Gemini API key or an ElevenLabs API key. When you use one of these features, FrameFlow sends the material that feature needs (for example audio for a transcript, a few frames for a thumbnail, or your chat request) straight from your computer to that provider. It does not pass through our servers. That provider's own terms and privacy policy apply, and any cost is billed by them.</p>
 			<p>Your API keys are stored in your operating system's secure storage (the macOS Keychain on a Mac) and are never sent to us.</p>
 
+			<h2 id="website-analytics">Website analytics and cookies</h2>
+			<p>On <strong>frameflow.download</strong>, we ask whether we can use Google Analytics, a service run by Google. We use it to see how many people visit, how they find us, which pages they use and which downloads they choose. If you decline, or don't answer, Google Analytics doesn't load and sets no cookies.</p>
+			<p>If you accept, Google Analytics sets cookies whose names start with <code>_ga</code>. They give your browser a random ID and can last up to two years, although some browsers delete them sooner. Google Analytics then collects:</p>
+			<ul>
+				<li>the pages you visit, the site or search that brought you here, and what you do on the page, such as scrolling, following links and choosing a download;</li>
+				<li>your browser, device type, screen size and language;</li>
+				<li>your approximate location. Google uses your IP address to work this out, but Google Analytics does not store the address.</li>
+			</ul>
+			<p>We don't connect this data to your FrameFlow account, and Google's advertising features are turned off. Our legal basis is your consent.</p>
+			<p>Your choice is saved in your browser for 180 days. The next time you open one of our pages that uses analytics after that, we delete the Google Analytics cookies and ask again. To change it sooner, press <strong>Cookie settings</strong> at the bottom of any page on frameflow.download where it appears. If you switch to Decline, we stop using Google Analytics and delete its cookies from your browser. Google Analytics deletes its data about individual visits after two months, but keeps summary reports for longer.</p>
+
 			<h2>What we do not do</h2>
 			<ul>
 				<li>We do not show ads, and we do not track you across other apps or websites.</li>
 				<li>We do not sell or rent your personal data.</li>
-				<li>The app does not include analytics or advertising SDKs.</li>
+				<li>The app does not include analytics or advertising SDKs. Website analytics are separate from the app, and the sign-in page does not use them.</li>
 			</ul>
 
 			<h2>Who processes your data</h2>
 			<p>Google LLC (Firebase Authentication and Firebase Hosting) processes account data for us, under Google's data processing terms. Google may process data outside the UK and the EU; where it does, it relies on the safeguards in those terms, including the standard contractual clauses.</p>
+			<p>If you accept analytics cookies on this website, Google also processes the website data described below.</p>
 			<p>This website is served by Firebase Hosting and loads its fonts from Google Fonts. It also asks GitHub for the newest version of FrameFlow, and downloads come from GitHub. Like any web server, they receive your IP address and browser details when you visit.</p>
 
 			<h2>How long we keep it</h2>
@@ -97,5 +109,6 @@
 	</div>
 </footer>
 <script src="/js/download.js" defer></script>
+<script src="/js/analytics.js" defer></script>
 </body>
 </html>
