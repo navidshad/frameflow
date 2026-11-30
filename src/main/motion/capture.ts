@@ -142,7 +142,12 @@ export async function openMotionCapture(
 			nodeIntegration: false,
 			webSecurity: true,
 			backgroundThrottling: false,
-			spellcheck: false
+			spellcheck: false,
+			// This window's zoom is its own. By default Chromium keeps one zoom
+			// per URL host (for a `data:` URL, the whole URL) for the session, so
+			// every window with the same shell would share it: opening one would
+			// resize the others, even in the middle of a capture.
+			zoomMode: 'isolated'
 		}
 	})
 	captureWindows.add(win)
@@ -173,9 +178,9 @@ export async function openMotionCapture(
 		await contents.executeJavaScript(`load(${JSON.stringify(html)})`)
 
 		// Layout at W×H CSS px, raster at W×H device px — see the header.
-		// The display's scale, NOT the page's devicePixelRatio: Chromium keeps
-		// zoom per origin across a session, so a second capture window opens
-		// already zoomed and its dpr reads 1 on a 2× screen.
+		// devicePixelRatio is the display's scale times the zoom. The two reads
+		// come from different processes and only agree because nothing else can
+		// change this window's zoom between them (see `zoomMode` above).
 		const dpr = Number(await contents.executeJavaScript('window.devicePixelRatio')) || 1
 		const scale = dpr / (contents.getZoomFactor() || 1)
 		contents.setZoomFactor(1 / scale)
