@@ -117,11 +117,17 @@ receives or stores it, so it is not "collected" in Apple's sense. The privacy po
 > in setup. A key for review: [REVIEW GEMINI KEY]. It is restricted to the Gemini API and has a
 > spending cap.
 >
-> LOCAL SERVER: With "Let AI apps edit the open project" turned on (Settings › AI), FrameFlow listens
-> on 127.0.0.1 only, so AI apps on the same Mac (the Claude desktop app, Claude Code) can edit the
-> open project over the Model Context Protocol. Nothing outside the Mac can connect, and it is off
-> until the user turns it on. "Add to Claude" hands the Claude app an extension that only relays to
-> this local address.
+> LOCAL SERVER (com.apple.security.network.server): FrameFlow accepts incoming connections in two
+> cases, both on 127.0.0.1 only, so no other device can connect.
+> 1. AI app connection (off by default). When the user turns on Settings > AI > "Let AI apps edit the
+>    open project" (also turned on by "Connect an app" in setup, or "Add to Claude"), FrameFlow runs a
+>    local Model Context Protocol server on port 47615, or another free port if that one is taken. AI
+>    apps on the same Mac, such as the Claude desktop app, use it to read and edit the open project.
+>    Every request needs an access token created by FrameFlow.
+> 2. Sign-in result. When the user chooses Apple or Google sign-in, FrameFlow opens our sign-in page
+>    in the default browser and listens on a random port to receive the result. It accepts only our
+>    sign-in page with a one-time code, and stops listening after sign-in, on cancel, or after five
+>    minutes.
 >
 > AI-generated motion graphics are HTML pages rendered offline in a sandboxed hidden window with no
 > network access; they draw frames and add no features to the app.
